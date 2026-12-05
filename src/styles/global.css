@@ -1,0 +1,16 @@
+---
+import BaseLayout from './BaseLayout.astro';
+interface Props { title: string; description: string; heading?: string; intro?: string }
+const { title, description, heading = title, intro } = Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <div class="bg-coffee-50 border-b border-coffee-100">
+    <div class="mx-auto max-w-4xl px-4 py-8">
+      <h1 class="text-3xl sm:text-4xl font-bold text-coffee-900">{heading}</h1>
+      {intro && <p class="mt-3 text-lg text-gray-700">{intro}</p>}
+    </div>
+  </div>
+  <div class="mx-auto max-w-4xl px-4 py-8 prose-page">
+    <slot />
+  </div>
+</BaseLayout>
