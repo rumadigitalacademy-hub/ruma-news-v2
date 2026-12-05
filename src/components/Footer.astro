@@ -1,0 +1,26 @@
+---
+import type { Article } from '../data/articles';
+import { formatDate } from '../data/articles';
+import { getCategory } from '../config/categories';
+interface Props { article: Article; featured?: boolean }
+const { article, featured = false } = Astro.props;
+const cat = getCategory(article.category);
+const href = `/news/${article.slug}`;
+---
+<article class:list={['group overflow-hidden rounded-lg border border-coffee-100 bg-white shadow-sm', featured && 'md:flex']}>
+  <a href={href} class:list={['block bg-coffee-100', featured ? 'md:w-1/2' : '']} tabindex="-1" aria-hidden="true">
+    {article.image ? (
+      <img src={article.image} alt={article.imageAlt ?? ''} loading="lazy" width="800" height="450" class="aspect-video w-full object-cover" />
+    ) : (
+      <div class="aspect-video w-full bg-coffee-800 flex items-center justify-center font-serif text-gold text-2xl">RUMA NEWS</div>
+    )}
+  </a>
+  <div class:list={['p-4', featured && 'md:w-1/2 md:p-6']}>
+    {cat && <a href={`/category/${cat.slug}`} class="text-xs font-bold uppercase tracking-wider text-orange-dark hover:underline">{cat.short}</a>}
+    <h3 class:list={['mt-1 font-bold leading-snug text-coffee-900 group-hover:text-orange-dark', featured ? 'text-2xl' : 'text-lg']}>
+      <a href={href}>{article.title}</a>
+    </h3>
+    <p class="mt-2 text-sm text-gray-700 line-clamp-3">{article.excerpt}</p>
+    <p class="mt-3 text-xs text-gray-600"><time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time> &middot; {article.author}</p>
+  </div>
+</article>
