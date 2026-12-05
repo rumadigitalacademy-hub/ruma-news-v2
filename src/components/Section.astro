@@ -1,0 +1,19 @@
+---
+import ArticleCard from './ArticleCard.astro';
+import type { Article } from '../data/articles';
+interface Props { title: string; href?: string; articles: Article[]; emptyText?: string }
+const { title, href, articles, emptyText = 'No articles have been published in this section yet.' } = Astro.props;
+---
+<section class="mt-10" aria-labelledby={`sec-${title.replace(/\W+/g, '-').toLowerCase()}`}>
+  <div class="flex items-end justify-between border-b-2 border-gold pb-2">
+    <h2 id={`sec-${title.replace(/\W+/g, '-').toLowerCase()}`} class="text-xl sm:text-2xl font-bold text-coffee-900">{title}</h2>
+    {href && <a href={href} class="text-sm font-semibold text-orange-dark hover:underline">View all &rarr;</a>}
+  </div>
+  {articles.length > 0 ? (
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {articles.slice(0, 3).map((a) => <ArticleCard article={a} />)}
+    </div>
+  ) : (
+    <p class="mt-4 rounded-md bg-coffee-50 border border-coffee-100 p-4 text-sm text-gray-700">{emptyText}</p>
+  )}
+</section>
