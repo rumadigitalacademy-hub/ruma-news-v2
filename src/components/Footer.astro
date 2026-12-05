@@ -1,26 +1,39 @@
 ---
-import type { Article } from '../data/articles';
-import { formatDate } from '../data/articles';
-import { getCategory } from '../config/categories';
-interface Props { article: Article; featured?: boolean }
-const { article, featured = false } = Astro.props;
-const cat = getCategory(article.category);
-const href = `/news/${article.slug}`;
+import { SITE } from '../config/site';
+import { CATEGORIES } from '../config/categories';
+import { FOOTER_COMPANY, FOOTER_LEGAL } from '../config/nav';
+const year = new Date().getFullYear();
 ---
-<article class:list={['group overflow-hidden rounded-lg border border-coffee-100 bg-white shadow-sm', featured && 'md:flex']}>
-  <a href={href} class:list={['block bg-coffee-100', featured ? 'md:w-1/2' : '']} tabindex="-1" aria-hidden="true">
-    {article.image ? (
-      <img src={article.image} alt={article.imageAlt ?? ''} loading="lazy" width="800" height="450" class="aspect-video w-full object-cover" />
-    ) : (
-      <div class="aspect-video w-full bg-coffee-800 flex items-center justify-center font-serif text-gold text-2xl">RUMA NEWS</div>
-    )}
-  </a>
-  <div class:list={['p-4', featured && 'md:w-1/2 md:p-6']}>
-    {cat && <a href={`/category/${cat.slug}`} class="text-xs font-bold uppercase tracking-wider text-orange-dark hover:underline">{cat.short}</a>}
-    <h3 class:list={['mt-1 font-bold leading-snug text-coffee-900 group-hover:text-orange-dark', featured ? 'text-2xl' : 'text-lg']}>
-      <a href={href}>{article.title}</a>
-    </h3>
-    <p class="mt-2 text-sm text-gray-700 line-clamp-3">{article.excerpt}</p>
-    <p class="mt-3 text-xs text-gray-600"><time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time> &middot; {article.author}</p>
+
+<footer class="bg-coffee-950 text-coffee-100 mt-12 border-t-4 border-gold">
+  <div class="mx-auto max-w-6xl px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="font-serif text-2xl font-bold text-white">RUMA<span class="text-gold"> NEWS</span></p>
+      <p class="mt-2 text-sm">{SITE.tagline}</p>
+      <p class="mt-3 text-sm text-coffee-100/80">A publication of {SITE.company}.</p>
+    </div>
+    <div>
+      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">Sections</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        {CATEGORIES.map((c) => <li><a class="hover:text-gold" href={`/category/${c.slug}`}>{c.name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">Company</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="hover:text-gold" href="/news">Latest News</a></li>
+        <li><a class="hover:text-gold" href="/civil-servants-welfare">Civil Servants&rsquo; Welfare</a></li>
+        {FOOTER_COMPANY.map((l) => <li><a class="hover:text-gold" href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">Legal</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        {FOOTER_LEGAL.map((l) => <li><a class="hover:text-gold" href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
   </div>
-</article>
+  <div class="border-t border-coffee-800 py-4 text-center text-xs text-coffee-100/70 px-4">
+    &copy; {year} {SITE.name} &middot; {SITE.company}. All rights reserved.
+  </div>
+</footer>
