@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Section from '../components/Section.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { SITE } from '../config/site';
+import { CATEGORIES } from '../config/categories';
+import { sortedArticles, articlesIn } from '../data/articles';
+
+const latest = sortedArticles();
+const featured = latest[0];
+const popular = latest.slice(0, 4); // Stage 2/3 will rank by real view counts
+
+const sections = [
+  { title: 'Northern Nigeria News', slug: 'northern-nigeria-news' },
+  { title: 'Education Updates', slug: 'education' },
+  { title: 'Scholarships', slug: 'scholarships' },
+  { title: 'Jobs and Recruitment', slug: 'jobs-and-recruitment' },
+  { title: 'Business Grants and Opportunities', slug: 'business-grants-and-opportunities' },
+  { title: "Civil Servants' Welfare and Allowances", slug: 'civil-servants-welfare-and-allowances' },
+  { title: 'Government Circulars and Policies', slug: 'government-circulars-and-policies' },
+  { title: 'Technology and Digital Skills', slug: 'technology-and-digital-skills' },
+];
+---
+<BaseLayout>
+  <div class="bg-coffee-50 border-b border-coffee-100">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex gap-2 overflow-x-auto text-sm" aria-label="Browse sections">
+      {CATEGORIES.map((c) => (
+        <a href={`/category/${c.slug}`} class="shrink-0 rounded-full border border-coffee-700/20 bg-white px-3 py-1 text-coffee-800 hover:bg-gold hover:text-black">{c.short}</a>
+      ))}
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 pb-6">
+    <section class="mt-6" aria-labelledby="featured-h">
+      <h2 id="featured-h" class="sr-only">Featured news</h2>
+      {featured ? (
+        <ArticleCard article={featured} featured />
+      ) : (
+        <div class="rounded-lg bg-coffee-900 text-white p-6 sm:p-10 border-b-4 border-gold">
+          <p class="text-xs font-bold uppercase tracking-widest text-gold">Welcome to {SITE.name}</p>
+          <h1 class="mt-2 font-serif text-3xl sm:text-4xl font-bold leading-tight">{SITE.tagline}</h1>
+          <p class="mt-3 max-w-2xl text-coffee-100">
+            Reliable reporting and practical guidance on Northern Nigeria, education, scholarships, jobs,
+            government opportunities and civil servants&rsquo; welfare. Our first articles are being prepared.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="/civil-servants-welfare" class="rounded-md bg-orange-brand px-4 py-2 font-semibold hover:bg-orange-dark">Civil Servants&rsquo; Welfare</a>
+            <a href="/about" class="rounded-md border border-gold px-4 py-2 font-semibold text-gold hover:bg-gold hover:text-black">About RUMA NEWS</a>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <div class="lg:grid lg:grid-cols-[1fr_300px] lg:gap-8">
+      <div>
+        <Section title="Latest News" href="/news" articles={latest} emptyText="Latest news will appear here as soon as articles are published." />
+        <div class="lg:hidden"><AdSlot position="in-article" /></div>
+        {sections.map((s) => (
+          <Section title={s.title} href={`/category/${s.slug}`} articles={articlesIn(s.slug)} />
+        ))}
+      </div>
+
+      <aside class="mt-10 space-y-6" aria-label="Sidebar">
+        <AdSlot position="sidebar" />
+        <section class="rounded-lg border border-coffee-100 p-4">
+          <h2 class="font-bold text-coffee-900 border-b-2 border-gold pb-2">Popular Articles</h2>
+          {popular.length ? (
+            <ol class="mt-3 space-y-3 list-decimal pl-5 text-sm">
+              {popular.map((a) => <li><a class="hover:text-orange-dark font-semibold" href={`/news/${a.slug}`}>{a.title}</a></li>)}
+            </ol>
+          ) : (
+            <p class="mt-3 text-sm text-gray-700">Popular articles will be listed here once readers start reading.</p>
+          )}
+        </section>
+        <section class="rounded-lg bg-coffee-50 border border-coffee-100 p-4">
+          <h2 class="font-bold text-coffee-900 border-b-2 border-gold pb-2">For Civil Servants</h2>
+          <p class="mt-3 text-sm text-gray-700">How we report on allowances, CONTA, CATA and circulars, and what our verification labels mean.</p>
+          <a href="/civil-servants-welfare" class="mt-3 inline-block text-sm font-semibold text-orange-dark hover:underline">Read the guide &rarr;</a>
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
