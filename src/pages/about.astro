@@ -1,0 +1,23 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config/site';
+---
+<PageLayout title="About Us" description="About RUMA NEWS, a Nigerian digital publication by RUMAPRENEUR DIGITAL SOLUTIONS." intro={SITE.tagline}>
+  <p>{SITE.name} is a Nigerian digital publication operated by {SITE.company}, founded by {SITE.founder}. We provide useful news, education updates, scholarship and job information, government announcements and guidance for civil servants.</p>
+  <p>We begin with a focus on Northern Nigeria while serving readers across the country.</p>
+  <h2>Who we serve</h2>
+  <ul>
+    <li>Federal, state and local government employees, including staff of tertiary institutions.</li>
+    <li>Students, graduates, job seekers and scholarship applicants.</li>
+    <li>Entrepreneurs and small business owners.</li>
+    <li>Residents of Northern Nigeria and Nigerians interested in education and opportunities.</li>
+  </ul>
+  <h2>Our commitments</h2>
+  <ul>
+    <li>Accuracy first: government-related claims are tied to official sources wherever they exist.</li>
+    <li>Clear labelling of what is confirmed and what is not.</li>
+    <li>Original explanation and summaries rather than copied articles.</li>
+    <li>Transparency about corrections and updates.</li>
+  </ul>
+  <p>Read our <a href="/editorial-policy">Editorial Policy</a> for details, or <a href="/contact">get in touch</a>.</p>
+</PageLayout>
