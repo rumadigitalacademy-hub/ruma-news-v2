@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../config/categories';
+---
+<BaseLayout title="Page Not Found" description="The page you requested could not be found." noindex>
+  <div class="mx-auto max-w-3xl px-4 py-16 text-center">
+    <p class="text-sm font-bold uppercase tracking-widest text-orange-dark">Error 404</p>
+    <h1 class="mt-2 text-4xl font-bold text-coffee-900">Page not found</h1>
+    <p class="mt-3 text-gray-700">The page may have moved or never existed. Try search or one of our sections.</p>
+    <form action="/search" method="get" role="search" class="mt-6 flex max-w-md mx-auto">
+      <label for="q404" class="sr-only">Search</label>
+      <input id="q404" name="q" type="search" class="flex-1 rounded-l-md border border-gray-400 px-3 py-3" placeholder="Search…" />
+      <button class="rounded-r-md bg-orange-brand px-5 font-semibold text-white" type="submit">Search</button>
+    </form>
+    <ul class="mt-8 flex flex-wrap justify-center gap-2 text-sm">
+      <li><a class="inline-block rounded-full border px-3 py-1 hover:bg-gold" href="/">Home</a></li>
+      {CATEGORIES.slice(0, 6).map((c) => <li><a class="inline-block rounded-full border px-3 py-1 hover:bg-gold" href={`/category/${c.slug}`}>{c.short}</a></li>)}
+    </ul>
+  </div>
+</BaseLayout>
