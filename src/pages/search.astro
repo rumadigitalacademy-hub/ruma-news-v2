@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ARTICLES, formatDate } from '../data/articles';
+import { getCategory } from '../config/categories';
+
+// Prebuilt search index. The page itself is static; filtering runs in the browser.
+const index = ARTICLES.map((a) => ({
+  slug: a.slug, title: a.title, excerpt: a.excerpt,
+  category: getCategory(a.category)?.name ?? '',
+  date: formatDate(a.publishedAt),
+}));
+---
+<BaseLayout title="Search" description="Search RUMA NEWS articles." noindex>
+  <div class="mx-auto max-w-3xl px-4 py-8">
+    <h1 class="text-3xl font-bold text-coffee-900">Search</h1>
+    <form action="/search" method="get" role="search" class="mt-4 flex">
+      <label for="q" class="sr-only">Search articles</label>
+      <input id="q" name="q" type="search" class="flex-1 rounded-l-md border border-coffee-700/40 px-3 py-3 text-base" placeholder="Try: CONTA, scholarship, Gombe" />
+      <button class="rounded-r-md bg-orange-brand px-5 font-semibold text-white hover:bg-orange-dark" type="submit">Search</button>
+    </form>
+    <p id="status" class="mt-6 text-gray-700" role="status"></p>
+    <ul id="results" class="mt-4 space-y-4"></ul>
+  </div>
+  <script type="application/json" id="search-index" set:html={JSON.stringify(index)}></script>
+  <script>
+    const data = JSON.parse(document.getElementById('search-index')!.textContent || '[]');
+    const q = (new URLSearchParams(location.search).get('q') || '').trim();
+    const input = document.getElementById('q') as HTMLInputElement;
+    const status = document.getElementById('status')!;
+    const list = document.getElementById('results')!;
+    input.value = q;
+    if (q) {
+      const terms = q.toLowerCase().split(/\s+/);
+      const hits = data.filter((a: any) => {
+        const hay = `${a.title} ${a.excerpt} ${a.category}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      });
+      status.textContent = hits.length
+        ? `${hits.length} result${hits.length > 1 ? 's' : ''} for “${q}”`
+        : data.length === 0
+          ? 'No articles have been published yet, so there is nothing to search. Please check back soon.'
+          : `No results for “${q}”. Try a different word.`;
+      for (const a of hits) {
+        const li = document.createElement('li');
+        const h = document.createElement('a');
+        h.href = `/news/${a.slug}`; h.textContent = a.title;
+        h.className = 'text-lg font-bold text-coffee-900 hover:text-orange-dark';
+        const p = document.createElement('p');
+        p.className = 'text-sm text-gray-700'; p.textContent = a.excerpt;
+        const m = document.createElement('p');
+        m.className = 'text-xs text-gray-600'; m.textContent = `${a.category} · ${a.date}`;
+        li.append(h, p, m); list.append(li);
+      }
+    } else {
+      status.textContent = 'Enter a word above to search articles.';
+    }
+  </script>
+</BaseLayout>
