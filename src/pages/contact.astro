@@ -1,0 +1,43 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config/site';
+const c = SITE.contact;
+---
+<PageLayout title="Contact Us" description="Contact the RUMA NEWS editorial team." intro="Send a message, tip or correction request.">
+  <p>
+    This form uses Netlify Forms with a hidden honeypot field for spam protection. It starts working
+    after the site is deployed on Netlify and you view submissions in your Netlify dashboard under
+    <em>Forms</em>.
+  </p>
+
+  <form name="contact" method="POST" action="/contact-thanks" data-netlify="true" netlify-honeypot="bot-field" class="mt-6 space-y-4 not-prose">
+    <input type="hidden" name="form-name" value="contact" />
+    <p class="hidden"><label>Do not fill this out: <input name="bot-field" /></label></p>
+    <div>
+      <label for="name" class="block text-sm font-semibold">Name</label>
+      <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base" />
+    </div>
+    <div>
+      <label for="email" class="block text-sm font-semibold">Email</label>
+      <input id="email" name="email" type="email" required maxlength="150" autocomplete="email" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base" />
+    </div>
+    <div>
+      <label for="subject" class="block text-sm font-semibold">Subject</label>
+      <input id="subject" name="subject" type="text" required maxlength="150" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base" />
+    </div>
+    <div>
+      <label for="message" class="block text-sm font-semibold">Message</label>
+      <textarea id="message" name="message" required rows="6" maxlength="4000" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base"></textarea>
+    </div>
+    <button type="submit" class="rounded-md bg-orange-brand px-6 py-3 font-semibold text-white hover:bg-orange-dark">Send message</button>
+  </form>
+
+  <h2>Other ways to reach us</h2>
+  <ul>
+    <li>Location: {c.address}</li>
+    {c.email ? <li>Email: <a href={`mailto:${c.email}`}>{c.email}</a></li> : <li>Email: to be added by the publisher.</li>}
+    {c.phone ? <li>Phone: {c.phone}</li> : <li>Phone: to be added by the publisher.</li>}
+    {c.whatsapp && <li><a href={c.whatsapp} rel="noopener">WhatsApp</a></li>}
+  </ul>
+  <p>We do not currently offer a newsletter.</p>
+</PageLayout>
