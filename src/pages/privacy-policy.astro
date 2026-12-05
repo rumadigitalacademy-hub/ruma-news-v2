@@ -1,0 +1,20 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config/site';
+---
+<PageLayout title="Privacy Policy" description="How RUMA NEWS handles information.">
+  <p><em>Draft for the publisher&rsquo;s review. Have it checked against Nigerian data protection requirements and update it whenever you add analytics, advertising or accounts.</em></p>
+  <h2>Information we collect</h2>
+  <ul>
+    <li><strong>Contact form:</strong> the name, email, subject and message you submit, used only to respond to you.</li>
+    <li><strong>Server logs:</strong> our hosting provider may record technical data such as IP address and browser type for security and operation.</li>
+  </ul>
+  <h2>Cookies and advertising</h2>
+  <p>At this stage the site does not run advertising. If we enable Google AdSense in future, Google and its partners may use cookies to serve ads, and this policy will be updated before that happens.</p>
+  <h2>Third parties</h2>
+  <p>The site is hosted on Netlify. Contact form submissions are processed by Netlify Forms.</p>
+  <h2>Your choices</h2>
+  <p>You may ask us to delete a message you sent through the contact form by <a href="/contact">contacting us</a>.</p>
+  <h2>Operator</h2>
+  <p>{SITE.name} is operated by {SITE.company}.</p>
+</PageLayout>
