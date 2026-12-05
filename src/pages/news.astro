@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { sortedArticles } from '../data/articles';
+const articles = sortedArticles();
+---
+<BaseLayout title="Latest News" description="The latest articles from RUMA NEWS: Northern Nigeria, education, scholarships, jobs and civil servants' welfare.">
+  <div class="bg-coffee-900 text-white border-b-4 border-gold">
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <h1 class="text-3xl sm:text-4xl font-bold">Latest News</h1>
+      <p class="mt-2 text-coffee-100">Newest articles first. Pagination arrives in Stage 2 with the article system.</p>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl px-4 py-8">
+    {articles.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{articles.map((a) => <ArticleCard article={a} />)}</div>
+    ) : (
+      <div class="rounded-md bg-coffee-50 border border-coffee-100 p-6 text-gray-700">
+        <p class="font-semibold text-coffee-900">No articles have been published yet.</p>
+        <p class="mt-1 text-sm">Our first articles are being prepared. <a class="text-orange-dark underline" href="/about">Learn about RUMA NEWS</a>.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
