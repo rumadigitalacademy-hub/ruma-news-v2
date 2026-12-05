@@ -1,39 +1,98 @@
+
 ---
-import { SITE } from '../config/site';
+import { SITE as siteConfig } from '../config/site';
 import { CATEGORIES } from '../config/categories';
 import { FOOTER_COMPANY, FOOTER_LEGAL } from '../config/nav';
+
 const year = new Date().getFullYear();
 ---
 
-<footer class="bg-coffee-950 text-coffee-100 mt-12 border-t-4 border-gold">
-  <div class="mx-auto max-w-6xl px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+<footer class="mt-12 border-t-4 border-gold bg-coffee-950 text-coffee-100">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+
     <div>
-      <p class="font-serif text-2xl font-bold text-white">RUMA<span class="text-gold"> NEWS</span></p>
-      <p class="mt-2 text-sm">{SITE.tagline}</p>
-      <p class="mt-3 text-sm text-coffee-100/80">A publication of {SITE.company}.</p>
+      <a href="/" aria-label={`${siteConfig.name} home`}>
+        <p class="font-serif text-2xl font-bold text-white">
+          RUMA<span class="text-gold"> NEWS</span>
+        </p>
+      </a>
+
+      <p class="mt-2 text-sm">{siteConfig.tagline}</p>
+
+      <p class="mt-3 text-sm text-coffee-100/80">
+        A publication of {siteConfig.company}.
+      </p>
+
+      <p class="mt-3 text-xs text-coffee-100/70">
+        Northern Nigeria news, education and opportunities.
+      </p>
     </div>
+
     <div>
-      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">Sections</h2>
+      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">
+        Sections
+      </h2>
+
       <ul class="mt-3 space-y-2 text-sm">
-        {CATEGORIES.map((c) => <li><a class="hover:text-gold" href={`/category/${c.slug}`}>{c.name}</a></li>)}
+        {CATEGORIES.map((category) => (
+          <li>
+            <a
+              class="transition-colors hover:text-gold"
+              href={`/category/${category.slug}`}
+            >
+              {category.name}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
+
     <div>
-      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">Company</h2>
+      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">
+        Company
+      </h2>
+
       <ul class="mt-3 space-y-2 text-sm">
-        <li><a class="hover:text-gold" href="/news">Latest News</a></li>
-        <li><a class="hover:text-gold" href="/civil-servants-welfare">Civil Servants&rsquo; Welfare</a></li>
-        {FOOTER_COMPANY.map((l) => <li><a class="hover:text-gold" href={l.href}>{l.label}</a></li>)}
+        <li>
+          <a class="hover:text-gold" href="/news">Latest News</a>
+        </li>
+
+        <li>
+          <a class="hover:text-gold" href="/civil-servants-welfare">
+            Civil Servants’ Welfare
+          </a>
+        </li>
+
+        {FOOTER_COMPANY.map((link) => (
+          <li>
+            <a class="hover:text-gold" href={link.href}>
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
+
     <div>
-      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">Legal</h2>
+      <h2 class="font-sans text-sm font-bold uppercase tracking-wider text-gold">
+        Legal
+      </h2>
+
       <ul class="mt-3 space-y-2 text-sm">
-        {FOOTER_LEGAL.map((l) => <li><a class="hover:text-gold" href={l.href}>{l.label}</a></li>)}
+        {FOOTER_LEGAL.map((link) => (
+          <li>
+            <a class="hover:text-gold" href={link.href}>
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
+
   </div>
-  <div class="border-t border-coffee-800 py-4 text-center text-xs text-coffee-100/70 px-4">
-    &copy; {year} {SITE.name} &middot; {SITE.company}. All rights reserved.
+
+  <div class="border-t border-coffee-800 px-4 py-4 text-center text-xs text-coffee-100/70">
+    &copy; {year} {siteConfig.name} &middot; {siteConfig.company}.
+    All rights reserved.
   </div>
 </footer>
