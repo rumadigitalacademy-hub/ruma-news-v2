@@ -1,4 +1,3 @@
-
 // Central site settings for RUMA NEWS.
 
 export const SITE = {
@@ -13,7 +12,10 @@ export const SITE = {
   contact: {
     email: '',
     phone: '',
-    whatsapp: '',
+    whatsappLocal: '07031024651',
+    whatsappIntl: '2347031024651',
+    whatsapp: 'https://wa.me/2347031024651',
+    whatsappMessage: 'Hello RUMA NEWS, I would like to get in touch.',
     address: 'Gombe, Nigeria',
   },
 
