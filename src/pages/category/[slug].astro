@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { CATEGORIES } from '../../config/categories';
+import { articlesIn } from '../../data/articles';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
+}
+const { category } = Astro.props;
+const articles = articlesIn(category.slug);
+const isCivil = category.slug === 'civil-servants-welfare-and-allowances';
+---
+<BaseLayout title={category.name} description={category.description}>
+  <div class="bg-coffee-900 text-white border-b-4 border-gold">
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <nav aria-label="Breadcrumb" class="text-xs text-coffee-100/80">
+        <a href="/" class="hover:text-gold">Home</a> / <span>{category.name}</span>
+      </nav>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-bold">{category.name}</h1>
+      <p class="mt-2 max-w-3xl text-coffee-100">{category.description}</p>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl px-4 py-8">
+    {isCivil && (
+      <p class="mb-6 rounded-md border border-gold bg-coffee-50 p-4 text-sm">
+        Every allowance story carries a verification label. <a class="font-semibold text-orange-dark underline" href="/civil-servants-welfare">See how we verify</a>.
+      </p>
+    )}
+    {articles.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {articles.map((a) => <ArticleCard article={a} />)}
+      </div>
+    ) : (
+      <div class="rounded-md bg-coffee-50 border border-coffee-100 p-6 text-gray-700">
+        <p class="font-semibold text-coffee-900">No articles in this section yet.</p>
+        <p class="mt-1 text-sm">Articles will appear here once they are published. Meanwhile, browse the <a class="text-orange-dark underline" href="/news">latest news</a>.</p>
+      </div>
+    )}
+    <nav class="mt-10" aria-label="Other sections">
+      <h2 class="text-lg font-bold text-coffee-900">Other sections</h2>
+      <ul class="mt-3 flex flex-wrap gap-2 text-sm">
+        {CATEGORIES.filter((c) => c.slug !== category.slug).map((c) => (
+          <li><a class="inline-block rounded-full border border-coffee-700/20 px-3 py-1 hover:bg-gold" href={`/category/${c.slug}`}>{c.short}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
