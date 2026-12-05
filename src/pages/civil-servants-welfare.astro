@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { articlesIn } from '../data/articles';
+import ArticleCard from '../components/ArticleCard.astro';
+
+const articles = articlesIn('civil-servants-welfare-and-allowances');
+const labels = [
+  ['Officially Approved', 'An official circular or agreement confirms approval. This does not mean payment has started.'],
+  ['Announced, Awaiting Implementation', 'Publicly announced, but implementation steps are still pending.'],
+  ['Implementation in Progress', 'Implementation has begun but is not complete.'],
+  ['Payment Commenced', 'Payment has started for at least some eligible staff.'],
+  ['Payment Completed', 'Payment is confirmed complete for the stated group and period.'],
+  ['Awaiting Official Confirmation', 'Reported, but no official source has been located. Treat as unconfirmed.'],
+];
+const topics = [
+  'CONTA and CATA updates', 'Transport allowances', 'Peculiar allowances', 'Duty Tour Allowance (DTA)',
+  'Estacode', 'Book and training allowances', 'Hazard and responsibility allowances', 'Housing allowances',
+  'Salary structures and reviews', 'Minimum wage developments', 'Salary arrears', 'Payment schedules',
+  'Government circulars', 'Pension and retirement policy',
+];
+const levels = ['Federal Government', 'State Governments', 'Local Government Councils', 'Federal tertiary institutions', 'State tertiary institutions', 'Other agencies and public institutions'];
+---
+<BaseLayout title="Civil Servants' Welfare & Allowances" description="Verified information on Nigerian civil servants' salaries, allowances, CONTA, CATA, circulars and welfare, with clear verification labels.">
+  <div class="bg-coffee-900 text-white border-b-4 border-gold">
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <h1 class="text-3xl sm:text-4xl font-bold">Civil Servants&rsquo; Welfare &amp; Allowances</h1>
+      <p class="mt-2 max-w-3xl text-coffee-100">Accurate, current and understandable information on salaries, allowances, welfare and government circulars for Nigerian public servants.</p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 py-8 prose-page">
+    <h2>Our rules for this section</h2>
+    <ul>
+      <li>An allowance approved by the Federal Government does not automatically apply to state or local government workers.</li>
+      <li>CONTA and CATA are not reported as universal allowances. We confirm each abbreviation&rsquo;s official meaning and eligibility from the relevant circular or agreement.</li>
+      <li>&ldquo;Approved&rdquo; is never reported as &ldquo;paid&rdquo;.</li>
+      <li>Unverified WhatsApp messages are not published as confirmed news.</li>
+    </ul>
+
+    <h2>Verification labels</h2>
+    <div class="grid gap-3 sm:grid-cols-2 not-prose">
+      {labels.map(([name, desc]) => (
+        <div class="rounded-md border border-coffee-100 bg-white p-4">
+          <p class="font-bold text-coffee-900"><span class="inline-block h-3 w-3 rounded-full bg-gold mr-2"></span>{name}</p>
+          <p class="mt-1 text-sm text-gray-700">{desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <h2>What we cover</h2>
+    <ul class="grid sm:grid-cols-2 gap-x-6">
+      {topics.map((t) => <li>{t}</li>)}
+    </ul>
+
+    <h2>Government levels</h2>
+    <ul class="grid sm:grid-cols-2 gap-x-6">
+      {levels.map((l) => <li>{l}</li>)}
+    </ul>
+
+    <h2>Where we look first</h2>
+    <p>Official circulars; the National Salaries, Incomes and Wages Commission; the Office of the Head of the Civil Service of the Federation; relevant ministries and state civil service commissions; and recognised staff unions and institutional announcements.</p>
+
+    <h2>Government Allowance Tracker</h2>
+    <p>A searchable tracker of verified allowance records is planned for Stage 2 and will be managed from the admin dashboard in Stage 3. It will contain only verified information.</p>
+
+    <h2>Latest from this section</h2>
+    {articles.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 not-prose">{articles.map((a) => <ArticleCard article={a} />)}</div>
+    ) : (
+      <p>No articles have been published in this section yet. See <a href="/category/civil-servants-welfare-and-allowances">the section page</a> for updates.</p>
+    )}
+  </div>
+</BaseLayout>
