@@ -1,57 +1,110 @@
-src/components/Section.astro---
-import { SITE } from '../config/site';
+
+---
+import { SITE as siteConfig } from '../config/site';
 import { MAIN_NAV } from '../config/nav';
+
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => (href === '/' ? current === '/' : current === href || current.startsWith(href + '/'));
+
+const isActive = (href: string) =>
+  href === '/'
+    ? current === '/'
+    : current === href || current.startsWith(href + '/');
 ---
 
-<header class="bg-coffee-900 text-white border-b-4 border-gold sticky top-0 z-50">
+<header class="sticky top-0 z-50 border-b-4 border-gold bg-coffee-900 text-white">
   <div class="mx-auto max-w-6xl px-4">
     <div class="flex items-center justify-between gap-3 py-3">
-      <a href="/" class="flex flex-col leading-tight" aria-label={`${SITE.name} home`}>
-        <span class="font-serif text-2xl sm:text-3xl font-bold tracking-wide">
+      <a href="/" class="flex flex-col leading-tight" aria-label={`${siteConfig.name} home`}>
+        <span class="font-serif text-2xl font-bold tracking-wide sm:text-3xl">
           RUMA<span class="text-gold"> NEWS</span>
         </span>
-        <span class="text-[11px] sm:text-xs text-coffee-100 tracking-wide">{SITE.tagline}</span>
+        <span class="text-[11px] tracking-wide text-coffee-100 sm:text-xs">
+          {siteConfig.tagline}
+        </span>
       </a>
 
-      <form action="/search" method="get" role="search" class="hidden md:flex items-center">
+      <form action="/search" method="get" role="search" class="hidden items-center md:flex">
         <label for="q-desktop" class="sr-only">Search RUMA NEWS</label>
-        <input id="q-desktop" name="q" type="search" placeholder="Search news, CONTA, CATA, scholarships…"
-          class="w-72 rounded-l-md border-0 px-3 py-2 text-sm text-ink placeholder:text-gray-500" />
-        <button type="submit" class="rounded-r-md bg-orange-brand px-4 py-2 text-sm font-semibold hover:bg-orange-dark">Search</button>
+        <input
+          id="q-desktop"
+          name="q"
+          type="search"
+          placeholder="Search news, CONTA, CATA, scholarships…"
+          class="w-72 rounded-l-md border-0 px-3 py-2 text-sm text-ink placeholder:text-gray-500"
+        />
+        <button
+          type="submit"
+          class="rounded-r-md bg-orange-brand px-4 py-2 text-sm font-semibold hover:bg-orange-dark"
+        >
+          Search
+        </button>
       </form>
 
-      <button id="menu-btn" type="button" class="md:hidden rounded-md border border-coffee-700 px-3 py-2 text-sm font-semibold"
-        aria-expanded="false" aria-controls="mobile-menu">
+      <button
+        id="menu-btn"
+        type="button"
+        class="rounded-md border border-coffee-700 px-3 py-2 text-sm font-semibold md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
         Menu
       </button>
     </div>
 
-    <nav class="hidden md:block pb-2" aria-label="Main navigation">
+    <nav class="hidden pb-2 md:block" aria-label="Main navigation">
       <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {MAIN_NAV.map((item) => (
           <li>
-            <a href={item.href}
-              class:list={['inline-block py-1 border-b-2 hover:text-gold', isActive(item.href) ? 'border-gold text-gold' : 'border-transparent']}
-              aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            <a
+              href={item.href}
+              class:list={[
+                'inline-block border-b-2 py-1 hover:text-gold',
+                isActive(item.href)
+                  ? 'border-gold text-gold'
+                  : 'border-transparent',
+              ]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
           </li>
         ))}
       </ul>
     </nav>
   </div>
 
-  <div id="mobile-menu" class="hidden md:hidden bg-coffee-950 border-t border-coffee-700">
+  <div id="mobile-menu" class="hidden border-t border-coffee-700 bg-coffee-950 md:hidden">
     <div class="mx-auto max-w-6xl px-4 py-3">
-      <form action="/search" method="get" role="search" class="flex mb-3">
+      <form action="/search" method="get" role="search" class="mb-3 flex">
         <label for="q-mobile" class="sr-only">Search RUMA NEWS</label>
-        <input id="q-mobile" name="q" type="search" placeholder="Search…" class="flex-1 rounded-l-md px-3 py-3 text-base text-ink" />
-        <button type="submit" class="rounded-r-md bg-orange-brand px-4 font-semibold">Search</button>
+        <input
+          id="q-mobile"
+          name="q"
+          type="search"
+          placeholder="Search…"
+          class="min-w-0 flex-1 rounded-l-md px-3 py-3 text-base text-ink"
+        />
+        <button
+          type="submit"
+          class="rounded-r-md bg-orange-brand px-4 font-semibold"
+        >
+          Search
+        </button>
       </form>
+
       <ul>
         {MAIN_NAV.map((item) => (
           <li class="border-b border-coffee-800 last:border-0">
-            <a href={item.href} class="block py-3 text-base hover:text-gold" aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            <a
+              href={item.href}
+              class:list={[
+                'block py-3 text-base hover:text-gold',
+                isActive(item.href) ? 'font-bold text-gold' : '',
+              ]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
           </li>
         ))}
       </ul>
@@ -62,10 +115,12 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current ===
 <script>
   const btn = document.getElementById('menu-btn');
   const menu = document.getElementById('mobile-menu');
+
   btn?.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!open));
-    btn.textContent = open ? 'Menu' : 'Close';
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+
+    btn.setAttribute('aria-expanded', String(!isOpen));
+    btn.textContent = isOpen ? 'Menu' : 'Close';
     menu?.classList.toggle('hidden');
   });
 </script>
