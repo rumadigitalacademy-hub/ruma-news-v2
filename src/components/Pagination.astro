@@ -1,0 +1,24 @@
+---
+interface Props {
+  current: number;
+  total: number;
+  base: string; // e.g. "/news"
+}
+
+const { current, total, base } = Astro.props;
+const href = (n: number) => (n === 1 ? base : `${base}/page/${n}`);
+---
+
+{total > 1 && (
+  <nav class="mt-10 flex items-center justify-between gap-3 text-sm" aria-label="Pagination">
+    {current > 1 ? (
+      <a href={href(current - 1)} rel="prev" class="rounded-md border border-coffee-700/30 px-4 py-2 font-semibold hover:bg-gold hover:text-black">&larr; Newer</a>
+    ) : <span></span>}
+
+    <span class="text-gray-700">Page {current} of {total}</span>
+
+    {current < total ? (
+      <a href={href(current + 1)} rel="next" class="rounded-md border border-coffee-700/30 px-4 py-2 font-semibold hover:bg-gold hover:text-black">Older &rarr;</a>
+    ) : <span></span>}
+  </nav>
+)}
