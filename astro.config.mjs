@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // RUMA NEWS website configuration
 export default defineConfig({
-  site: 'https://stellular-hotteok-197359.netlify.app',
+  site: 'https://jazzy-jelly-49095b.netlify.app',
   adapter: netlify(),
   trailingSlash: 'never',
   vite: {
