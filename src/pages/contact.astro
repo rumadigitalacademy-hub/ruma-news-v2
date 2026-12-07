@@ -1,6 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import { SITE } from '../config/site';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 const c = SITE.contact;
 ---
 <PageLayout title="Contact Us" description="Contact the RUMA NEWS editorial team." intro="Send a message, tip or correction request.">
@@ -37,7 +38,8 @@ const c = SITE.contact;
     <li>Location: {c.address}</li>
     {c.email ? <li>Email: <a href={`mailto:${c.email}`}>{c.email}</a></li> : <li>Email: to be added by the publisher.</li>}
     {c.phone ? <li>Phone: {c.phone}</li> : <li>Phone: to be added by the publisher.</li>}
-    {c.whatsapp && <li><a href={c.whatsapp} rel="noopener">WhatsApp</a></li>}
+    {c.whatsapp && <li>WhatsApp: <a href={c.whatsapp} target="_blank" rel="noopener noreferrer">{c.whatsappLocal}</a></li>}
   </ul>
+  <p class="not-prose mt-4"><WhatsAppButton /></p>
   <p>We do not currently offer a newsletter.</p>
 </PageLayout>
