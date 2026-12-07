@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { sortedArticles, PAGE_SIZE } from '../../../data/articles';
+
+// Page 1 lives at /news. This file creates /news/page/2, /news/page/3 and so on.
+export const getStaticPaths = (async ({ paginate }) => {
+  const articles = await sortedArticles();
+  return paginate(articles, { pageSize: PAGE_SIZE }).filter((p) => String(p.params.page) !== '1');
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+<BaseLayout title={`Latest News, page ${page.currentPage}`} description="Older articles from RUMA NEWS.">
+  <div class="border-b-4 border-gold bg-coffee-900 text-white">
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <h1 class="text-3xl font-bold sm:text-4xl">Latest News</h1>
+      <p class="mt-2 text-coffee-100">Page {page.currentPage} of {page.lastPage}</p>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl px-4 py-8">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {page.data.map((a) => <ArticleCard article={a} />)}
+    </div>
+    <Pagination current={page.currentPage} total={page.lastPage} base="/news" />
+  </div>
+</BaseLayout>
