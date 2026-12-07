@@ -1,4 +1,3 @@
-
 ---
 import ArticleCard from './ArticleCard.astro';
 import type { Article } from '../data/articles';
@@ -8,6 +7,7 @@ interface Props {
   href?: string;
   articles: Article[];
   emptyText?: string;
+  limit?: number;
 }
 
 const {
@@ -15,6 +15,7 @@ const {
   href,
   articles,
   emptyText = 'No articles have been published in this section yet.',
+  limit = 3,
 } = Astro.props;
 
 const sectionId = `sec-${title.replace(/\W+/g, '-').toLowerCase()}`;
@@ -41,7 +42,7 @@ const sectionId = `sec-${title.replace(/\W+/g, '-').toLowerCase()}`;
 
   {articles.length > 0 ? (
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {articles.slice(0, 3).map((article) => (
+      {articles.slice(0, limit).map((article) => (
         <ArticleCard article={article} />
       ))}
     </div>
