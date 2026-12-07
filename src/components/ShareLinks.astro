@@ -1,0 +1,60 @@
+---
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(title);
+
+const links = [
+  { name: 'WhatsApp', href: `https://wa.me/?text=${t}%20${u}` },
+  { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'X', href: `https://twitter.com/intent/tweet?text=${t}&url=${u}` },
+  { name: 'Telegram', href: `https://t.me/share/url?url=${u}&text=${t}` },
+];
+---
+
+<div class="mt-8 border-t border-coffee-100 pt-4" aria-label="Share this article">
+  <p class="text-sm font-bold text-coffee-900">Share this article</p>
+  <ul class="mt-2 flex flex-wrap gap-2 text-sm">
+    {links.map((l) => (
+      <li>
+        <a
+          href={l.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block rounded-md border border-coffee-700/30 px-3 py-2 font-semibold text-coffee-800 hover:bg-gold hover:text-black"
+        >
+          {l.name}
+        </a>
+      </li>
+    ))}
+    <li>
+      <button
+        type="button"
+        id="copy-link"
+        data-url={url}
+        class="inline-block rounded-md border border-coffee-700/30 px-3 py-2 font-semibold text-coffee-800 hover:bg-gold hover:text-black"
+      >
+        Copy link
+      </button>
+    </li>
+  </ul>
+  <p id="copy-status" class="mt-2 text-xs text-gray-600" role="status"></p>
+</div>
+
+<script>
+  const btn = document.getElementById('copy-link') as HTMLButtonElement | null;
+  const status = document.getElementById('copy-status');
+  btn?.addEventListener('click', async () => {
+    const url = btn.dataset.url ?? location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (status) status.textContent = 'Link copied.';
+    } catch {
+      if (status) status.textContent = 'Could not copy automatically. Please copy the address from your browser.';
+    }
+  });
+</script>
