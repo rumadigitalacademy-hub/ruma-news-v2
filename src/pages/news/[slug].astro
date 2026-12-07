@@ -1,0 +1,136 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ArticleSources from '../../components/ArticleSources.astro';
+import ShareLinks from '../../components/ShareLinks.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE as siteConfig } from '../../config/site';
+import { getCategory } from '../../config/categories';
+import { toArticle, relatedArticles, readingTime, formatDate } from '../../data/articles';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articles', ({ data }) => !data.draft);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const article = toArticle(entry);
+const category = getCategory(article.category);
+const related = await relatedArticles(article, 3);
+const minutes = readingTime(article.body);
+
+const site = Astro.site ?? Astro.url;
+const canonical = new URL(`/news/${article.slug}`, site).toString();
+const imageUrl = article.image
+  ? article.image.startsWith('http') ? article.image : new URL(article.image, site).toString()
+  : undefined;
+const modified = article.updatedAt ?? article.publishedAt;
+const isUpdated = Boolean(article.updatedAt) && formatDate(article.updatedAt!) !== formatDate(article.publishedAt);
+
+// Structured data is not added to sample articles, because they are not real news reports.
+const authorIsOrg = /^RUMA NEWS/i.test(article.author);
+const jsonLd = article.sample
+  ? undefined
+  : [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        headline: article.title,
+        description: article.seoDescription ?? article.excerpt,
+        datePublished: article.publishedAt,
+        dateModified: modified,
+        mainEntityOfPage: canonical,
+        ...(imageUrl ? { image: [imageUrl] } : {}),
+        author: { '@type': authorIsOrg ? 'Organization' : 'Person', name: article.author },
+        publisher: { '@type': 'Organization', name: siteConfig.name, url: new URL('/', site).toString() },
+        ...(category ? { articleSection: category.name } : {}),
+        ...(article.tags.length ? { keywords: article.tags.join(', ') } : {}),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).toString() },
+          ...(category
+            ? [{ '@type': 'ListItem', position: 2, name: category.name, item: new URL(`/category/${category.slug}`, site).toString() }]
+            : []),
+          { '@type': 'ListItem', position: category ? 3 : 2, name: article.title, item: canonical },
+        ],
+      },
+    ];
+---
+
+<BaseLayout
+  title={article.seoTitle ?? article.title}
+  description={article.seoDescription ?? article.excerpt}
+  ogType="article"
+  image={article.image}
+  publishedTime={article.publishedAt}
+  modifiedTime={modified}
+  noindex={article.sample}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-3xl px-4 py-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-gray-600">
+      <a href="/" class="hover:text-orange-dark">Home</a>
+      {category && <> / <a href={`/category/${category.slug}`} class="hover:text-orange-dark">{category.name}</a></>}
+    </nav>
+
+    <h1 class="mt-3 text-3xl font-bold leading-tight text-coffee-900 sm:text-4xl">{article.title}</h1>
+    <p class="mt-3 text-lg text-gray-700">{article.excerpt}</p>
+
+    <p class="mt-4 text-sm text-gray-600">
+      By <span class="font-semibold text-coffee-900">{article.author}</span> &middot;
+      Published <time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+      {isUpdated && <> &middot; Updated <time datetime={modified}>{formatDate(modified)}</time></>}
+      &middot; {minutes} min read
+    </p>
+
+    {article.sample && (
+      <p class="mt-4 rounded-md border border-gold bg-coffee-50 p-3 text-sm font-semibold text-coffee-900">
+        Sample content for demonstration. This page is hidden from search engines and has not been reviewed by the publisher.
+      </p>
+    )}
+
+    {article.image && (
+      <figure class="mt-6">
+        <img
+          src={article.image}
+          alt={article.imageAlt ?? ''}
+          width="1200"
+          height="675"
+          loading="eager"
+          decoding="async"
+          class="aspect-video w-full rounded-lg object-cover"
+        />
+      </figure>
+    )}
+
+    <div class="article-body mt-6">
+      <Content />
+    </div>
+
+    <AdSlot position="in-article" />
+
+    <ArticleSources article={article} />
+
+    {article.tags.length > 0 && (
+      <ul class="mt-6 flex flex-wrap gap-2 text-xs" aria-label="Tags">
+        {article.tags.map((t) => <li class="rounded-full bg-coffee-100 px-3 py-1 text-coffee-800">{t}</li>)}
+      </ul>
+    )}
+
+    <ShareLinks url={canonical} title={article.title} />
+  </article>
+
+  {related.length > 0 && (
+    <section class="mx-auto max-w-6xl px-4 pb-10" aria-labelledby="related-h">
+      <h2 id="related-h" class="border-b-2 border-gold pb-2 text-xl font-bold text-coffee-900">Related articles</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((a) => <ArticleCard article={a} />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>
