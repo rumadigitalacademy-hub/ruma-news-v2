@@ -1,51 +1,115 @@
----
-title: "Allowance Approval vs Actual Payment: What Civil Servants Should Know"
-excerpt: "Approval, implementation and payment are different stages. This explainer shows how to tell them apart and how to check where an allowance really stands."
-category: "civil-servants-welfare-and-allowances"
-author: "RUMA NEWS Desk"
-publishedAt: 2026-12-07
-featured: false
-recommended: true
-draft: false
-sample: true
-tags: ["allowances", "verification", "explainer"]
-seoTitle: "Allowance Approval vs Actual Payment | RUMA NEWS"
-seoDescription: "Learn the difference between an announced, approved, implemented and paid allowance, and how Nigerian civil servants can verify each stage."
-sources:
-  - title: "National Salaries, Incomes and Wages Commission (official website)"
-    organisation: "National Salaries, Incomes and Wages Commission"
-    url: "https://nsiwc.gov.ng"
----
+import { getCollection, type CollectionEntry } from 'astro:content';
 
-> **Sample content.** This article is a demonstration of the RUMA NEWS article format. It is a general explainer, not a news report, and it contains no allowance amounts, dates or government decisions. It has not been reviewed by the publisher.
+// Number of articles per page on /news
+export const PAGE_SIZE = 12;
 
-When news spreads that an allowance has been "approved", many workers expect to see the money in their next salary. In practice, an allowance usually passes through several separate stages, and a report that stops at one stage can easily be misread as the next.
+// Categories that need a visible "Sources and verification" section
+export const GOVERNMENT_CATEGORIES = [
+  'civil-servants-welfare-and-allowances',
+  'government-circulars-and-policies',
+];
 
-## The four stages
+export interface ArticleSource {
+  title: string;
+  url: string;
+  organisation?: string;
+  date?: string;
+}
 
-| Stage | What it means | What it does not mean |
-|---|---|---|
-| Announcement | Someone in authority says a plan exists or is being considered. | That it is final or that money has been set aside. |
-| Approval | A decision is formally taken, normally recorded in a circular, agreement or approved document. | That payment has started. |
-| Implementation | Steps are taken to put the decision into effect, such as updating payroll or issuing guidelines. | That every worker has been paid. |
-| Payment | Money is actually credited to eligible employees. | That arrears, if any, are included. |
+export interface Article {
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  author: string;
+  image?: string;
+  imageAlt?: string;
+  publishedAt: string; // ISO date
+  updatedAt?: string;
+  featured: boolean;
+  recommended: boolean;
+  sample: boolean;
+  tags: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  sources: ArticleSource[];
+  verificationStatus?: string;
+  announcementDate?: string;
+  body: string;
+}
 
-## Why the difference matters
+export const toArticle = (entry: CollectionEntry<'articles'>): Article => {
+  const d = entry.data;
+  return {
+    slug: entry.id,
+    title: d.title,
+    excerpt: d.excerpt,
+    category: d.category,
+    author: d.author,
+    image: d.image,
+    imageAlt: d.imageAlt,
+    publishedAt: d.publishedAt.toISOString(),
+    updatedAt: d.updatedAt?.toISOString(),
+    featured: d.featured,
+    recommended: d.recommended,
+    sample: d.sample,
+    tags: d.tags,
+    seoTitle: d.seoTitle,
+    seoDescription: d.seoDescription,
+    sources: d.sources.map((s) => ({
+      title: s.title,
+      url: s.url,
+      organisation: s.organisation,
+      date: s.date?.toISOString(),
+    })),
+    verificationStatus: d.verificationStatus,
+    announcementDate: d.announcementDate?.toISOString(),
+    body: entry.body ?? '',
+  };
+};
 
-Each stage can take time, and some allowances apply to specific groups only. A decision for federal employees does not automatically apply to state or local government staff, and an arrangement for one type of institution does not automatically cover another. Treat every claim as applying only to the group the official document names.
+// All published articles (drafts are never included), newest first.
+export async function sortedArticles(): Promise<Article[]> {
+  const entries = await getCollection('articles', ({ data }) => !data.draft);
+  return entries
+    .map(toArticle)
+    .sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
+}
 
-## How to check where an allowance stands
+export async function articlesIn(categorySlug: string): Promise<Article[]> {
+  return (await sortedArticles()).filter((a) => a.category === categorySlug);
+}
 
-1. **Find the official document.** Look for the circular, agreement or notice itself, not only a message about it. Check who issued it, its date and which employees it covers.
-2. **Read the eligibility and effective date.** Note the grade levels, institutions or sectors named, and whether payment is said to begin at a stated time.
-3. **Look for implementation steps.** An approval often needs follow-up guidance or payroll action before money moves.
-4. **Confirm with your employer.** Your accounts or payroll unit, your institution, your union or the relevant government office can tell you if the allowance applies to you and whether payment has started.
-5. **Be careful with forwarded messages.** A screenshot or chat message is not an official source. If you cannot find an official document, treat the claim as unconfirmed.
+// Related = same category (strongest) plus shared tags.
+export async function relatedArticles(article: Article, limit = 3): Promise<Article[]> {
+  const all = (await sortedArticles()).filter((a) => a.slug !== article.slug);
+  return all
+    .map((a) => ({
+      a,
+      score: (a.category === article.category ? 2 : 0) + a.tags.filter((t) => article.tags.includes(t)).length,
+    }))
+    .filter((s) => s.score > 0)
+    .sort((p, q) => q.score - p.score || +new Date(q.a.publishedAt) - +new Date(p.a.publishedAt))
+    .slice(0, limit)
+    .map((s) => s.a);
+}
 
-## How RUMA NEWS labels allowance reports
+export const readingTime = (text: string): number => {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+};
 
-We use six labels so readers can see at a glance how far a matter has progressed: Officially Approved; Announced, Awaiting Implementation; Implementation in Progress; Payment Commenced; Payment Completed; and Awaiting Official Confirmation. We do not describe an allowance as paid simply because it was approved. Read our [Editorial Policy](/editorial-policy) for more.
+// Plain text version of Markdown, used by the search index.
+export const stripMarkdown = (md: string): string =>
+  md
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/-{2,}/g, ' ')
+    .replace(/[#*_>`|~]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-## Where official information comes from
-
-For federal salary and wage matters, the National Salaries, Incomes and Wages Commission is one official source to consult. State and local government workers should also check with their own state or council authorities, because their arrangements may differ.
+export const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-NG', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
