@@ -8,7 +8,7 @@ export function getStaticPaths() {
   return CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
 }
 const { category } = Astro.props;
-const articles = articlesIn(category.slug);
+const articles = await articlesIn(category.slug);
 const isCivil = category.slug === 'civil-servants-welfare-and-allowances';
 ---
 <BaseLayout title={category.name} description={category.description}>
