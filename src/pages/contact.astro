@@ -5,11 +5,7 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 const c = SITE.contact;
 ---
 <PageLayout title="Contact Us" description="Contact the RUMA NEWS editorial team." intro="Send a message, tip or correction request.">
-  <p>
-    This form uses Netlify Forms with a hidden honeypot field for spam protection. It starts working
-    after the site is deployed on Netlify and you view submissions in your Netlify dashboard under
-    <em>Forms</em>.
-  </p>
+  <p>Use the form below for questions, tips or correction requests. You can also reach us on WhatsApp.</p>
 
   <form name="contact" method="POST" action="/contact-thanks" data-netlify="true" netlify-honeypot="bot-field" class="mt-6 space-y-4 not-prose">
     <input type="hidden" name="form-name" value="contact" />
