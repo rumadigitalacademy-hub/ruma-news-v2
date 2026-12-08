@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { articlesIn } from '../data/articles';
 import ArticleCard from '../components/ArticleCard.astro';
 
-const articles = articlesIn('civil-servants-welfare-and-allowances');
+const articles = await articlesIn('civil-servants-welfare-and-allowances');
 const labels = [
   ['Officially Approved', 'An official circular or agreement confirms approval. This does not mean payment has started.'],
   ['Announced, Awaiting Implementation', 'Publicly announced, but implementation steps are still pending.'],
@@ -61,7 +61,7 @@ const levels = ['Federal Government', 'State Governments', 'Local Government Cou
     <p>Official circulars; the National Salaries, Incomes and Wages Commission; the Office of the Head of the Civil Service of the Federation; relevant ministries and state civil service commissions; and recognised staff unions and institutional announcements.</p>
 
     <h2>Government Allowance Tracker</h2>
-    <p>A searchable tracker of verified allowance records is planned for Stage 2 and will be managed from the admin dashboard in Stage 3. It will contain only verified information.</p>
+    <p>A searchable tracker of verified allowance records is being prepared. It will contain only verified information, each record linked to its official source.</p>
 
     <h2>Latest from this section</h2>
     {articles.length > 0 ? (
