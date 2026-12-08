@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /search
 
-# Sitemap line will be added in Stage 4 when the XML sitemap is generated.
+Sitemap: https://jazzy-jelly-49095b.netlify.app/sitemap.xml
