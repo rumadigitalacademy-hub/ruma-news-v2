@@ -1,40 +1,32 @@
-# RUMA NEWS — Stage 1 (Foundation and Design)
+# RUMA NEWS (Stage 2: Content and Articles)
 
 Tagline: Northern News. Education. Opportunities.
 A publication of RUMAPRENEUR DIGITAL SOLUTIONS.
 
-## Architecture decisions
+## What this is
+An Astro 5 static site (Tailwind CSS v4, Netlify adapter). Articles are Markdown files in
+`src/content/articles`, managed with Astro Content Collections. No database is needed yet.
 
-- **Astro 5, default `static` output** for all public pages: fast, cheap, free-tier friendly.
-- **`@astrojs/netlify` adapter installed now.** Astro's docs say that with an adapter you can add `export const prerender = false` to individual pages or endpoints and render only those on demand, while the rest stays static. Stage 3 uses this for `/admin` and API routes. A static-only deploy could NOT run authenticated publishing, which is why the adapter is in place from the start.
-- **Tailwind CSS v4** through the `@tailwindcss/vite` plugin. Brand colours are defined in `src/styles/global.css`.
-- **No articles in Stage 1.** `src/data/articles.ts` is empty so nothing is invented. Pages show honest empty states. Stage 2 adds clearly labelled sample articles; Stage 3 moves content to Supabase.
-- **Contact form** uses Netlify Forms with a honeypot field. It works only after deploying to Netlify.
-- **Ads are off.** `ADS.enabled` is `false` and no publisher ID exists.
+## Adding an article
+See `docs/ADDING-ARTICLES.md` and copy `docs/article-template.md`.
 
-## Run it
+## Pages generated automatically
+- `/news/<article-file-name>`: every published article
+- `/news` and `/news/page/2`, ...: paginated latest news
+- `/category/<slug>`: articles per category
+- `/search` with `/search-index.json`: browser-side search of titles, summaries, tags and text
+- `/sitemap.xml`: public pages and published, non-sample articles only
 
-Needs Node.js 18.20.8 or newer (Node 20 recommended).
+## Settings
+- `src/config/site.ts`: name, contact details, WhatsApp, advertising switch (off)
+- `astro.config.mjs`: the live site address
+- `public/robots.txt`: update the Sitemap line if the site address changes
 
-```bash
+## Commands
 npm install
-npm run dev      # local preview
-npm run build    # production build into dist/
-```
-
-## Configure
-
-1. Copy `.env.example` to `.env` and set `SITE_URL` to your real address.
-2. Edit `src/config/site.ts` to add your real email, phone and WhatsApp link.
-
-## Deploy to Netlify (GitHub route)
-
-1. Create a GitHub repository and upload the project files.
-2. In Netlify: Add new site, Import an existing project, choose the repo.
-3. Build command `npm run build`, publish directory `dist` (also set in `netlify.toml`).
-4. Add the environment variable `SITE_URL`.
-5. Deploy.
+npm run dev
+npm run build
 
 ## Not built yet
-
-Article pages, pagination, sample articles, allowance tracker, archive, author pages (Stage 2). Supabase, admin, login, uploads (Stage 3). Sitemap, structured data, AdSense code, ads.txt (Stage 4). Testing and live deployment (Stage 5).
+Allowance tracker, author profile pages, news archive by date, Supabase, admin dashboard (Stage 3 onward).
+Advertising stays disabled; no AdSense publisher ID is set.
