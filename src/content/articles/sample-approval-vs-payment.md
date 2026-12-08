@@ -17,8 +17,6 @@ sources:
     url: "https://nsiwc.gov.ng"
 ---
 
-> **Sample content.** This article is a demonstration of the RUMA NEWS article format. It is a general explainer, not a news report, and it contains no allowance amounts, dates or government decisions. It has not been reviewed by the publisher.
-
 When news spreads that an allowance has been "approved", many workers expect to see the money in their next salary. In practice, an allowance usually passes through several separate stages, and a report that stops at one stage can easily be misread as the next.
 
 ## The four stages
