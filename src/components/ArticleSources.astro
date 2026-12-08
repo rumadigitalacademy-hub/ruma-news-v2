@@ -39,7 +39,7 @@ const show = isGovernment || hasSources || Boolean(status);
         {article.sources.map((s) => (
           <li>
             <a class="font-semibold text-orange-dark underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
-            {s.organisation && <span class="text-gray-700"> &mdash; {s.organisation}</span>}
+            {s.organisation && !s.title.toLowerCase().includes(s.organisation.toLowerCase()) && <span class="text-gray-700"> &mdash; {s.organisation}</span>}
             {s.date && <span class="text-gray-700"> ({formatDate(s.date)})</span>}
           </li>
         ))}
