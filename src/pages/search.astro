@@ -1,58 +1,105 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ARTICLES, formatDate } from '../data/articles';
-import { getCategory } from '../config/categories';
-
-// Prebuilt search index. The page itself is static; filtering runs in the browser.
-const index = ARTICLES.map((a) => ({
-  slug: a.slug, title: a.title, excerpt: a.excerpt,
-  category: getCategory(a.category)?.name ?? '',
-  date: formatDate(a.publishedAt),
-}));
+import { CATEGORIES } from '../config/categories';
 ---
 <BaseLayout title="Search" description="Search RUMA NEWS articles." noindex>
   <div class="mx-auto max-w-3xl px-4 py-8">
     <h1 class="text-3xl font-bold text-coffee-900">Search</h1>
     <form action="/search" method="get" role="search" class="mt-4 flex">
       <label for="q" class="sr-only">Search articles</label>
-      <input id="q" name="q" type="search" class="flex-1 rounded-l-md border border-coffee-700/40 px-3 py-3 text-base" placeholder="Try: CONTA, scholarship, Gombe" />
+      <input id="q" name="q" type="search" autocomplete="off" class="min-w-0 flex-1 rounded-l-md border border-coffee-700/40 px-3 py-3 text-base" placeholder="Try: CONTA, scholarship, Gombe" />
       <button class="rounded-r-md bg-orange-brand px-5 font-semibold text-white hover:bg-orange-dark" type="submit">Search</button>
     </form>
+
     <p id="status" class="mt-6 text-gray-700" role="status"></p>
-    <ul id="results" class="mt-4 space-y-4"></ul>
+    <ul id="results" class="mt-4 space-y-5"></ul>
+
+    <div id="browse" class="mt-8 hidden">
+      <h2 class="text-lg font-bold text-coffee-900">Browse by section</h2>
+      <ul class="mt-3 flex flex-wrap gap-2 text-sm">
+        {CATEGORIES.map((c) => (
+          <li><a class="inline-block rounded-full border border-coffee-700/20 px-3 py-1 hover:bg-gold" href={`/category/${c.slug}`}>{c.short}</a></li>
+        ))}
+      </ul>
+    </div>
   </div>
-  <script type="application/json" id="search-index" set:html={JSON.stringify(index)}></script>
+
   <script>
-    const data = JSON.parse(document.getElementById('search-index')!.textContent || '[]');
-    const q = (new URLSearchParams(location.search).get('q') || '').trim();
+    interface Item {
+      slug: string; title: string; excerpt: string; category: string;
+      tags: string[]; date: string; sample: boolean; text: string;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const q = (params.get('q') || '').trim();
     const input = document.getElementById('q') as HTMLInputElement;
-    const status = document.getElementById('status')!;
-    const list = document.getElementById('results')!;
+    const status = document.getElementById('status') as HTMLElement;
+    const list = document.getElementById('results') as HTMLElement;
+    const browse = document.getElementById('browse') as HTMLElement;
     input.value = q;
-    if (q) {
-      const terms = q.toLowerCase().split(/\s+/);
-      const hits = data.filter((a: any) => {
-        const hay = `${a.title} ${a.excerpt} ${a.category}`.toLowerCase();
-        return terms.every((t) => hay.includes(t));
-      });
-      status.textContent = hits.length
-        ? `${hits.length} result${hits.length > 1 ? 's' : ''} for “${q}”`
-        : data.length === 0
+
+    const count = (hay: string, term: string) => (hay.includes(term) ? 1 : 0);
+
+    async function run() {
+      if (!q) {
+        status.textContent = 'Enter a word above to search article titles, summaries and text.';
+        browse.classList.remove('hidden');
+        return;
+      }
+      status.textContent = 'Searching…';
+      let data: Item[] = [];
+      try {
+        const res = await fetch('/search-index.json');
+        data = await res.json();
+      } catch {
+        status.textContent = 'Search is not available right now. Please try again later.';
+        return;
+      }
+
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const scored = data
+        .map((a) => {
+          const title = a.title.toLowerCase();
+          const tags = a.tags.join(' ').toLowerCase();
+          const excerpt = a.excerpt.toLowerCase();
+          const cat = a.category.toLowerCase();
+          const text = a.text.toLowerCase();
+          let score = 0;
+          for (const t of terms) {
+            const s = count(title, t) * 5 + count(tags, t) * 3 + count(cat, t) * 2 + count(excerpt, t) * 2 + count(text, t);
+            if (s === 0) return { a, score: 0 };
+            score += s;
+          }
+          return { a, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((x, y) => y.score - x.score);
+
+      if (scored.length === 0) {
+        status.textContent = data.length === 0
           ? 'No articles have been published yet, so there is nothing to search. Please check back soon.'
           : `No results for “${q}”. Try a different word.`;
-      for (const a of hits) {
-        const li = document.createElement('li');
-        const h = document.createElement('a');
-        h.href = `/news/${a.slug}`; h.textContent = a.title;
-        h.className = 'text-lg font-bold text-coffee-900 hover:text-orange-dark';
-        const p = document.createElement('p');
-        p.className = 'text-sm text-gray-700'; p.textContent = a.excerpt;
-        const m = document.createElement('p');
-        m.className = 'text-xs text-gray-600'; m.textContent = `${a.category} · ${a.date}`;
-        li.append(h, p, m); list.append(li);
+        browse.classList.remove('hidden');
+        return;
       }
-    } else {
-      status.textContent = 'Enter a word above to search articles.';
+
+      status.textContent = `${scored.length} result${scored.length > 1 ? 's' : ''} for “${q}”`;
+      for (const { a } of scored) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `/news/${a.slug}`;
+        link.textContent = a.title;
+        link.className = 'text-lg font-bold text-coffee-900 hover:text-orange-dark';
+        const p = document.createElement('p');
+        p.className = 'mt-1 text-sm text-gray-700';
+        p.textContent = a.excerpt;
+        const m = document.createElement('p');
+        m.className = 'mt-1 text-xs text-gray-600';
+        m.textContent = `${a.category} · ${a.date}${a.sample ? ' · Sample content' : ''}`;
+        li.append(link, p, m);
+        list.append(li);
+      }
     }
+    run();
   </script>
 </BaseLayout>
