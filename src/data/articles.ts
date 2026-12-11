@@ -1,4 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { SUPABASE_URL, SUPABASE_KEY } from '../config/supabase';
+import { fetchDbArticles } from '../lib/db-articles';
 
 // Number of articles per page on /news
 export const PAGE_SIZE = 12;
@@ -18,6 +20,8 @@ export interface ArticleSource {
 
 export interface Article {
   slug: string;
+  source: 'file' | 'db'; // 'file' = Markdown file in the website, 'db' = written in the admin dashboard
+  html?: string; // ready-made safe HTML (only for 'db' articles)
   title: string;
   excerpt: string;
   category: string;
@@ -42,6 +46,7 @@ export const toArticle = (entry: CollectionEntry<'articles'>): Article => {
   const d = entry.data;
   return {
     slug: entry.id,
+    source: 'file',
     title: d.title,
     excerpt: d.excerpt,
     category: d.category,
@@ -69,11 +74,17 @@ export const toArticle = (entry: CollectionEntry<'articles'>): Article => {
 };
 
 // All published articles (drafts are never included), newest first.
+// Articles written in the admin dashboard (Supabase) and Markdown files are combined.
+// If both use the same web address, the dashboard version wins.
 export async function sortedArticles(): Promise<Article[]> {
-  const entries = await getCollection('articles', ({ data }) => !data.draft);
-  return entries
-    .map(toArticle)
-    .sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
+  const [entries, dbArticles] = await Promise.all([
+    getCollection('articles', ({ data }) => !data.draft),
+    fetchDbArticles(SUPABASE_URL, SUPABASE_KEY),
+  ]);
+  const bySlug = new Map<string, Article>();
+  for (const a of entries.map(toArticle)) bySlug.set(a.slug, a);
+  for (const a of dbArticles) bySlug.set(a.slug, a);
+  return [...bySlug.values()].sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
 }
 
 export async function articlesIn(categorySlug: string): Promise<Article[]> {
