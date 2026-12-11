@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+export const prerender = false;
+import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import ArticleSources from '../../components/ArticleSources.astro';
@@ -7,16 +8,18 @@ import ShareLinks from '../../components/ShareLinks.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { SITE as siteConfig } from '../../config/site';
 import { getCategory } from '../../config/categories';
-import { toArticle, relatedArticles, readingTime, formatDate } from '../../data/articles';
+import { sortedArticles, relatedArticles, readingTime, formatDate } from '../../data/articles';
 
-export async function getStaticPaths() {
-  const entries = await getCollection('articles', ({ data }) => !data.draft);
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+const slug = Astro.params.slug;
+const article = (await sortedArticles()).find((a) => a.slug === slug);
+if (!article) return Astro.rewrite('/404');
+
+// Markdown-file articles are rendered by Astro; dashboard articles arrive as safe HTML.
+let Content: any = null;
+if (article.source === 'file') {
+  const entry = await getEntry('articles', article.slug);
+  if (entry) Content = (await render(entry)).Content;
 }
-
-const { entry } = Astro.props;
-const { Content } = await render(entry);
-const article = toArticle(entry);
 const category = getCategory(article.category);
 const related = await relatedArticles(article, 3);
 const minutes = readingTime(article.body);
@@ -109,7 +112,7 @@ const jsonLd = article.sample
     )}
 
     <div class="article-body mt-6">
-      <Content />
+      {Content ? <Content /> : <Fragment set:html={article.html ?? ''} />}
     </div>
 
     <AdSlot position="in-article" />
