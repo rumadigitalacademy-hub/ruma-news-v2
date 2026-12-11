@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /search
 
-Sitemap: https://jazzy-jelly-49095b.netlify.app/sitemap.xml
+Sitemap: https://ruma-news-v2.rumadigitalacademy.workers.dev/sitemap.xml
