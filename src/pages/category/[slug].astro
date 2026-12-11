@@ -1,13 +1,12 @@
 ---
+export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { CATEGORIES } from '../../config/categories';
 import { articlesIn } from '../../data/articles';
 
-export function getStaticPaths() {
-  return CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
-}
-const { category } = Astro.props;
+const category = CATEGORIES.find((c) => c.slug === Astro.params.slug);
+if (!category) return Astro.rewrite('/404');
 const articles = await articlesIn(category.slug);
 const isCivil = category.slug === 'civil-servants-welfare-and-allowances';
 ---
