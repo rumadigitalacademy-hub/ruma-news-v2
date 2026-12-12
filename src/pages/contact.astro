@@ -5,18 +5,12 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 const c = SITE.contact;
 ---
 <PageLayout title="Contact Us" description="Contact the RUMA NEWS editorial team." intro="Send a message, tip or correction request.">
-  <p>Use the form below for questions, tips or correction requests. You can also reach us on WhatsApp.</p>
+  <p>Fill in the form below and tap the button. Your message opens in WhatsApp, ready to send to the RUMA NEWS team.</p>
 
-  <form name="contact" method="POST" action="/contact-thanks" data-netlify="true" netlify-honeypot="bot-field" class="mt-6 space-y-4 not-prose">
-    <input type="hidden" name="form-name" value="contact" />
-    <p class="hidden"><label>Do not fill this out: <input name="bot-field" /></label></p>
+  <form id="contact-form" class="mt-6 space-y-4 not-prose" data-wa={c.whatsappIntl}>
     <div>
       <label for="name" class="block text-sm font-semibold">Name</label>
       <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base" />
-    </div>
-    <div>
-      <label for="email" class="block text-sm font-semibold">Email</label>
-      <input id="email" name="email" type="email" required maxlength="150" autocomplete="email" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base" />
     </div>
     <div>
       <label for="subject" class="block text-sm font-semibold">Subject</label>
@@ -24,10 +18,25 @@ const c = SITE.contact;
     </div>
     <div>
       <label for="message" class="block text-sm font-semibold">Message</label>
-      <textarea id="message" name="message" required rows="6" maxlength="4000" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base"></textarea>
+      <textarea id="message" name="message" required rows="6" maxlength="1500" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base"></textarea>
     </div>
-    <button type="submit" class="rounded-md bg-orange-brand px-6 py-3 font-semibold text-white hover:bg-orange-dark">Send message</button>
+    <button type="submit" class="rounded-md bg-orange-brand px-6 py-3 font-semibold text-white hover:bg-orange-dark">Send on WhatsApp</button>
   </form>
+
+  <script>
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const text =
+        'Hello RUMA NEWS,\n\n' +
+        'Name: ' + String(f.get('name') ?? '').trim() + '\n' +
+        'Subject: ' + String(f.get('subject') ?? '').trim() + '\n\n' +
+        String(f.get('message') ?? '').trim();
+      const number = form.dataset.wa ?? '';
+      window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    });
+  </script>
 
   <h2>Other ways to reach us</h2>
   <ul>
