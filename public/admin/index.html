@@ -444,7 +444,7 @@ async function save(status){
       r=await sb.from('article_tags').insert(up.data.map(t=>({article_id:id,tag_id:t.id}))); if(r.error) throw r.error;
     }
     await openEditor(id);
-    notice('edMsg', status==='published'?'Published. It will show on the site once the public pages read from the database (next step).':status==='unpublished'?'Unpublished.':'Draft saved.','good');
+    notice('edMsg', status==='published'?'Published. It will appear on the website within about a minute.':status==='unpublished'?'Unpublished.':'Draft saved.','good');
   }catch(e){ notice('edMsg',friendly(e)); }
   setBusy(false);
 }
