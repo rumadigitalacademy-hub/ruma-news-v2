@@ -188,7 +188,8 @@ const SUPABASE_URL = 'https://zgxmgajascllkwwisduw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MSxoVwE5mdvWwuJuezOCxg_7Zmue6Qa';
 const STATUSES = ['Officially Approved','Announced, Awaiting Implementation','Implementation in Progress','Payment Commenced','Payment Completed','Awaiting Official Confirmation'];
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+// The login lock can hang when several admin tabs are open, so each tab handles its own lock.
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: async (_name, _timeout, fn) => await fn() } });
 const $ = (id) => document.getElementById(id);
 let sources = [], curRec = null, curSrc = null;
 
@@ -364,7 +365,13 @@ $('recDelete').onclick=async()=>{
   showTab('rec');
 };
 
-boot();
+// Show a clear message instead of a blank page if anything goes wrong while starting.
+boot().catch((e)=>{
+  console.error(e);
+  const n=document.getElementById('notice');
+  if(n){ n.innerHTML=''; const m=document.createElement('div'); m.className='msg err'; m.textContent='The page could not start: '+((e&&e.message)||e)+'. Close other admin tabs and refresh.'; n.appendChild(m); }
+  const l=document.getElementById('viewLogin'); if(l) l.classList.remove('hidden');
+});
 </script>
 </body>
 </html>
