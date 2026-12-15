@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#2b1810" />
+<title>RUMA NEWS Admin: Allowances</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b1810;--mut:#6b5b52;--line:#e4dcd2;--brand:#2b1810;--ok:#166534;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header.top a{color:#fff;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:19px}h3{margin:0 0 8px;font-size:16px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+input[type=checkbox]{width:auto;margin-right:8px}
+.chk{display:flex;align-items:center;font-weight:500;margin:8px 0}
+button{font:inherit;font-weight:600;padding:11px 16px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--brand)}
+button.ok{background:var(--ok);border-color:var(--ok)}
+button.bad{background:#fff;color:var(--bad);border-color:var(--bad)}
+button.sm{padding:7px 11px;font-size:14px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1}
+.tabs button.on{background:var(--brand);color:#fff}
+.tabs button:not(.on){background:#fff;color:var(--brand)}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0}
+.item .t{font-weight:700}
+.meta{color:var(--mut);font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eee;margin-right:4px}
+.pill.pub{background:#dcfce7;color:var(--ok)}
+.pill.hid{background:#fef3c7;color:#92400e}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:15px}
+.msg.err{background:#fee2e2;color:var(--bad)}
+.msg.good{background:#dcfce7;color:var(--ok)}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.warn{background:#fef3c7;color:#92400e;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.hidden{display:none!important}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>RUMA NEWS Admin</b>
+  <div class="row" style="flex:0 0 auto;gap:14px">
+    <a href="/admin/">Articles</a>
+    <a href="/allowance-tracker" target="_blank" rel="noopener">View tracker</a>
+    <button id="btnLogout" class="sec sm hidden" style="flex:0 0 auto">Log out</button>
+  </div>
+</header>
+<main>
+  <div id="notice"></div>
+
+  <section id="viewLogin" class="card hidden">
+    <h2>Admin login</h2>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <div style="margin-top:14px"><button type="submit" id="btnLogin">Log in</button></div>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+    <div class="tabs">
+      <button id="tabRec" class="on">Allowances</button>
+      <button id="tabSrc">Official sources</button>
+    </div>
+
+    <!-- ALLOWANCE LIST -->
+    <section id="viewRecList">
+      <div class="warn">Only enter information you have checked in an official circular, agreement or government website. Never guess an amount, date or status. A record is shown to visitors only when it is marked <b>public</b> and has a source and a verification date.</div>
+      <div class="card">
+        <button id="btnNewRec">+ New allowance record</button>
+        <label for="rSearch">Search</label>
+        <input id="rSearch" type="search" placeholder="Search by name" />
+        <div class="row">
+          <div><label for="rLevel">Level</label>
+            <select id="rLevel"><option value="">All</option><option>Federal</option><option>State</option><option>Local</option><option>Other</option></select></div>
+          <div><label for="rVis">Visibility</label>
+            <select id="rVis"><option value="">All</option><option value="true">Public</option><option value="false">Hidden</option></select></div>
+        </div>
+      </div>
+      <div class="card" id="recList"></div>
+    </section>
+
+    <!-- ALLOWANCE EDITOR -->
+    <section id="viewRecEdit" class="hidden">
+      <div class="row" style="margin-bottom:10px"><button id="recBack" class="sec sm" style="flex:0 0 auto">&larr; Back to list</button></div>
+      <div class="card">
+        <h2 id="recHeading">New allowance record</h2>
+        <label for="name">Name of the allowance</label>
+        <input id="name" maxlength="200" />
+        <div class="row">
+          <div><label for="abbr">Abbreviation (if any)</label><input id="abbr" maxlength="20" /></div>
+          <div><label for="level">Government level</label>
+            <select id="level"><option>Federal</option><option>State</option><option>Local</option><option>Other</option></select></div>
+        </div>
+        <label for="sector">Sector or institution (optional)</label>
+        <input id="sector" placeholder="e.g. Federal civil service" />
+        <label for="elig">Who it applies to</label>
+        <textarea id="elig"></textarea>
+        <div class="hint">At least 5 characters. Use the wording of the official document.</div>
+        <label for="grade">Grade levels (optional)</label>
+        <input id="grade" />
+        <div class="row">
+          <div><label for="amount">Approved amount (number only)</label><input id="amount" inputmode="decimal" placeholder="leave empty if not stated" /></div>
+          <div><label for="amountText">Or amount in words</label><input id="amountText" placeholder="e.g. a percentage of basic salary" /></div>
+        </div>
+        <div class="row">
+          <div><label for="ann">Announcement date</label><input id="ann" type="date" /></div>
+          <div><label for="eff">Effective date</label><input id="eff" type="date" /></div>
+        </div>
+        <label for="period">Payment period (optional)</label>
+        <input id="period" />
+        <label for="status">Status (verification label)</label>
+        <select id="status"></select>
+        <div class="hint">"Officially Approved" never means payment has started.</div>
+      </div>
+      <div class="card">
+        <h3>Source and verification</h3>
+        <label for="source">Official source</label>
+        <select id="source"></select>
+        <div class="hint">Add sources in the "Official sources" tab first.</div>
+        <label for="srcOrg">Source organisation</label>
+        <input id="srcOrg" />
+        <label for="srcUrl">Source link</label>
+        <input id="srcUrl" type="url" placeholder="https://" />
+        <label for="verDate">Date you verified it</label>
+        <input id="verDate" type="date" />
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes"></textarea>
+        <div class="chk" style="margin-top:14px"><input id="isPublic" type="checkbox" /><label for="isPublic" style="margin:0;font-weight:600">Show on the public Allowance Tracker</label></div>
+        <div class="hint">Needs a source organisation, a source link and a verification date.</div>
+      </div>
+      <div id="recMsg"></div>
+      <div class="sticky row">
+        <button id="recSave" class="ok">Save</button>
+        <button id="recDelete" class="bad hidden">Delete</button>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section id="viewSrc" class="hidden">
+      <div class="card">
+        <h2>Official sources</h2>
+        <div class="hint">Circulars, agreements and official websites that your records point to.</div>
+        <div class="row" style="margin-top:10px"><button id="btnNewSrc" class="sm" style="flex:0 0 auto">+ New source</button></div>
+      </div>
+      <div class="card hidden" id="srcForm">
+        <h3 id="srcHeading">New source</h3>
+        <label for="sOrg">Organisation</label><input id="sOrg" maxlength="200" />
+        <label for="sTitle">Title of the document or page</label><input id="sTitle" maxlength="200" />
+        <label for="sUrl">Link</label><input id="sUrl" type="url" placeholder="https://" />
+        <label for="sType">Type</label>
+        <select id="sType">
+          <option value="circular">Circular</option><option value="agreement">Agreement</option>
+          <option value="official_website">Official website</option><option value="media_report">Media report</option>
+          <option value="union_statement">Union statement</option><option value="other">Other</option>
+        </select>
+        <label for="sNotes">Notes (optional)</label><textarea id="sNotes"></textarea>
+        <div id="srcMsg"></div>
+        <div class="row" style="margin-top:12px">
+          <button id="srcSave" class="ok">Save source</button>
+          <button id="srcCancel" class="sec">Cancel</button>
+          <button id="srcDelete" class="bad hidden">Delete</button>
+        </div>
+      </div>
+      <div class="card" id="srcList"></div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+
+const SUPABASE_URL = 'https://zgxmgajascllkwwisduw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MSxoVwE5mdvWwuJuezOCxg_7Zmue6Qa';
+const STATUSES = ['Officially Approved','Announced, Awaiting Implementation','Implementation in Progress','Payment Commenced','Payment Completed','Awaiting Official Confirmation'];
+
+// The login lock can hang when several admin tabs are open, so each tab handles its own lock.
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: async (_name, _timeout, fn) => await fn() } });
+const $ = (id) => document.getElementById(id);
+let sources = [], curRec = null, curSrc = null;
+
+function notice(el, text, kind='err'){
+  const d=$(el); d.innerHTML=''; if(!text) return;
+  const m=document.createElement('div'); m.className='msg '+(kind==='good'?'good':'err'); m.textContent=text; d.appendChild(m);
+}
+function friendly(e){
+  const m=(e&&e.message)||String(e);
+  if(/allowance_public_needs_verification/i.test(m)) return 'To show a record publicly it needs a source organisation, a source link and a verification date.';
+  if(/government_sources_url_key|duplicate key/i.test(m)) return 'A source with that link already exists.';
+  if(/row-level security|permission denied/i.test(m)) return 'Permission denied. Please log in again as the administrator.';
+  return m;
+}
+const val = (id) => $(id).value.trim();
+const orNull = (s) => (s === '' ? null : s);
+function fmtDate(s){ try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch{return '';} }
+
+// ---------- auth ----------
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ $('btnLogout').classList.add('hidden'); $('app').classList.add('hidden'); $('viewLogin').classList.remove('hidden'); return; }
+  const { data } = await sb.from('admin_users').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(!data){ await sb.auth.signOut(); $('viewLogin').classList.remove('hidden'); notice('notice','This account is not an administrator.'); return; }
+  $('viewLogin').classList.add('hidden'); $('app').classList.remove('hidden'); $('btnLogout').classList.remove('hidden'); notice('notice','');
+  const sel=$('status'); sel.innerHTML=''; STATUSES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
+  await loadSources(); showTab('rec');
+}
+$('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault(); notice('notice','');
+  const { error } = await sb.auth.signInWithPassword({ email: val('email'), password: $('password').value });
+  if(error){ notice('notice','Login failed: check your email and password.'); return; }
+  $('password').value=''; boot();
+});
+$('btnLogout').addEventListener('click', async ()=>{ await sb.auth.signOut(); boot(); });
+
+// ---------- tabs ----------
+function showTab(t){
+  $('tabRec').classList.toggle('on',t==='rec'); $('tabSrc').classList.toggle('on',t==='src');
+  $('viewRecList').classList.toggle('hidden',t!=='rec'); $('viewRecEdit').classList.add('hidden');
+  $('viewSrc').classList.toggle('hidden',t!=='src');
+  if(t==='rec') renderRecs(); else renderSrcs();
+}
+$('tabRec').onclick=()=>showTab('rec'); $('tabSrc').onclick=()=>showTab('src');
+
+// ---------- sources ----------
+async function loadSources(){
+  const { data } = await sb.from('government_sources').select('*').order('organisation');
+  sources = data || [];
+  const sel=$('source'); sel.innerHTML=''; 
+  const none=document.createElement('option'); none.value=''; none.textContent='— None / type below —'; sel.appendChild(none);
+  sources.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.organisation+': '+s.title;sel.appendChild(o);});
+}
+function renderSrcs(){
+  const box=$('srcList'); box.innerHTML='';
+  if(!sources.length){ box.textContent='No sources yet. Tap "New source" to add one.'; return; }
+  sources.forEach(s=>{
+    const d=document.createElement('div'); d.className='item';
+    const t=document.createElement('div'); t.className='t'; t.textContent=s.title;
+    const m=document.createElement('div'); m.className='meta'; m.textContent=s.organisation+' · '+s.source_type.replace('_',' ');
+    const b=document.createElement('div'); b.className='row'; b.style.marginTop='8px';
+    const e=document.createElement('button'); e.className='sec sm'; e.style.flex='0 0 auto'; e.textContent='Edit'; e.onclick=()=>openSrc(s);
+    b.appendChild(e); d.append(t,m,b); box.appendChild(d);
+  });
+}
+function openSrc(s){
+  curSrc=s||null; notice('srcMsg','');
+  $('srcForm').classList.remove('hidden');
+  $('srcHeading').textContent=s?'Edit source':'New source';
+  $('sOrg').value=s?.organisation||''; $('sTitle').value=s?.title||''; $('sUrl').value=s?.url||'';
+  $('sType').value=s?.source_type||'circular'; $('sNotes').value=s?.notes||'';
+  $('srcDelete').classList.toggle('hidden',!s);
+  $('srcForm').scrollIntoView({behavior:'smooth'});
+}
+$('btnNewSrc').onclick=()=>openSrc(null);
+$('srcCancel').onclick=()=>$('srcForm').classList.add('hidden');
+$('srcSave').onclick=async()=>{
+  notice('srcMsg','');
+  const row={organisation:val('sOrg'),title:val('sTitle'),url:val('sUrl'),source_type:$('sType').value,notes:val('sNotes')};
+  if(row.organisation.length<2||row.title.length<2){ notice('srcMsg','Please fill in the organisation and the title.'); return; }
+  if(!/^https?:\/\//i.test(row.url)){ notice('srcMsg','The link must start with https://'); return; }
+  const r = curSrc ? await sb.from('government_sources').update(row).eq('id',curSrc.id) : await sb.from('government_sources').insert(row);
+  if(r.error){ notice('srcMsg',friendly(r.error)); return; }
+  $('srcForm').classList.add('hidden'); await loadSources(); renderSrcs();
+};
+$('srcDelete').onclick=async()=>{
+  if(!curSrc) return;
+  if(!confirm('Delete this source? Records that use it will keep their source link but lose the connection to this entry.')) return;
+  const { error } = await sb.from('government_sources').delete().eq('id',curSrc.id);
+  if(error){ notice('srcMsg',friendly(error)); return; }
+  $('srcForm').classList.add('hidden'); await loadSources(); renderSrcs();
+};
+
+// ---------- records list ----------
+async function renderRecs(){
+  const box=$('recList'); box.textContent='Loading…';
+  let q=sb.from('allowance_records').select('id,name,abbreviation,government_level,implementation_status,is_public,verification_date,updated_at').order('updated_at',{ascending:false}).limit(200);
+  const lv=$('rLevel').value, vis=$('rVis').value, term=$('rSearch').value.trim();
+  if(lv) q=q.eq('government_level',lv);
+  if(vis) q=q.eq('is_public',vis==='true');
+  if(term) q=q.ilike('name','%'+term.replace(/[%_,()]/g,' ')+'%');
+  const { data, error } = await q; box.innerHTML='';
+  if(error){ notice('notice',friendly(error)); return; }
+  if(!data.length){ box.textContent='No allowance records yet.'; return; }
+  data.forEach(r=>{
+    const d=document.createElement('div'); d.className='item';
+    const t=document.createElement('div'); t.className='t'; t.textContent=r.name+(r.abbreviation?' ('+r.abbreviation+')':'');
+    const m=document.createElement('div'); m.className='meta';
+    const p=document.createElement('span'); p.className='pill '+(r.is_public?'pub':'hid'); p.textContent=r.is_public?'public':'hidden'; m.appendChild(p);
+    m.appendChild(document.createTextNode(r.government_level+' · '+r.implementation_status+(r.verification_date?' · Verified '+fmtDate(r.verification_date):'')));
+    const b=document.createElement('div'); b.className='row'; b.style.marginTop='8px';
+    const e=document.createElement('button'); e.className='sec sm'; e.style.flex='0 0 auto'; e.textContent='Edit'; e.onclick=()=>openRec(r.id);
+    b.appendChild(e); d.append(t,m,b); box.appendChild(d);
+  });
+}
+['rLevel','rVis'].forEach(i=>$(i).addEventListener('change',renderRecs));
+let tm; $('rSearch').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(renderRecs,300);});
+$('btnNewRec').onclick=()=>openRec(null);
+$('recBack').onclick=()=>{ if(confirm('Leave this page? Unsaved changes will be lost.')) showTab('rec'); };
+
+// ---------- record editor ----------
+async function openRec(id){
+  curRec=null; notice('recMsg','');
+  ['name','abbr','sector','elig','grade','amount','amountText','ann','eff','period','srcOrg','srcUrl','verDate','notes'].forEach(k=>$(k).value='');
+  $('level').value='Federal'; $('status').value='Awaiting Official Confirmation'; $('source').value=''; $('isPublic').checked=false;
+  $('recHeading').textContent='New allowance record'; $('recDelete').classList.add('hidden');
+  $('viewRecList').classList.add('hidden'); $('viewRecEdit').classList.remove('hidden'); window.scrollTo(0,0);
+  if(id){
+    const { data:r, error } = await sb.from('allowance_records').select('*').eq('id',id).single();
+    if(error){ notice('recMsg',friendly(error)); return; }
+    curRec=r; $('recHeading').textContent='Edit allowance record'; $('recDelete').classList.remove('hidden');
+    $('name').value=r.name; $('abbr').value=r.abbreviation||''; $('level').value=r.government_level; $('sector').value=r.sector||'';
+    $('elig').value=r.eligibility; $('grade').value=r.grade_level_info||''; $('amount').value=r.approved_amount??''; $('amountText').value=r.amount_text||'';
+    $('ann').value=r.announcement_date||''; $('eff').value=r.effective_date||''; $('period').value=r.payment_period||'';
+    $('status').value=r.implementation_status; $('source').value=r.source_id||''; $('srcOrg').value=r.source_organisation||''; $('srcUrl').value=r.source_url||'';
+    $('verDate').value=r.verification_date||''; $('notes').value=r.notes||''; $('isPublic').checked=r.is_public;
+  }
+}
+$('source').addEventListener('change',()=>{
+  const s=sources.find(x=>x.id===$('source').value);
+  if(s){ $('srcOrg').value=s.organisation; $('srcUrl').value=s.url; }
+});
+$('recSave').onclick=async()=>{
+  notice('recMsg','');
+  const amt=val('amount').replace(/,/g,'');
+  if(amt!=='' && (isNaN(Number(amt)) || Number(amt)<0)){ notice('recMsg','The amount must be a number, for example 25000.'); return; }
+  const row={
+    name:val('name'), abbreviation:orNull(val('abbr')), government_level:$('level').value, sector:orNull(val('sector')),
+    eligibility:val('elig'), grade_level_info:orNull(val('grade')),
+    approved_amount: amt===''?null:Number(amt), amount_text:orNull(val('amountText')),
+    announcement_date:orNull($('ann').value), effective_date:orNull($('eff').value), payment_period:orNull(val('period')),
+    implementation_status:$('status').value, source_id:orNull($('source').value),
+    source_organisation:orNull(val('srcOrg')), source_url:orNull(val('srcUrl')),
+    verification_date:orNull($('verDate').value), notes:val('notes'), is_public:$('isPublic').checked
+  };
+  if(row.name.length<2){ notice('recMsg','Please enter the name of the allowance.'); return; }
+  if(row.eligibility.length<5){ notice('recMsg','Please say who the allowance applies to.'); return; }
+  if(row.is_public && (!row.source_url||!row.source_organisation||!row.verification_date)){
+    notice('recMsg','To show this publicly, add the source organisation, source link and verification date.'); return;
+  }
+  $('recSave').disabled=true;
+  const r = curRec ? await sb.from('allowance_records').update(row).eq('id',curRec.id).select('id').single()
+                   : await sb.from('allowance_records').insert(row).select('id').single();
+  $('recSave').disabled=false;
+  if(r.error){ notice('recMsg',friendly(r.error)); return; }
+  await openRec(r.data.id); notice('recMsg', row.is_public?'Saved. It is now visible on the public tracker.':'Saved as hidden (not shown to visitors).','good');
+};
+$('recDelete').onclick=async()=>{
+  if(!curRec) return;
+  if(!confirm('Delete this record permanently? This cannot be undone.')) return;
+  const { error } = await sb.from('allowance_records').delete().eq('id',curRec.id);
+  if(error){ notice('recMsg',friendly(error)); return; }
+  showTab('rec');
+};
+
+// Show a clear message instead of a blank page if anything goes wrong while starting.
+boot().catch((e)=>{
+  console.error(e);
+  const n=document.getElementById('notice');
+  if(n){ n.innerHTML=''; const m=document.createElement('div'); m.className='msg err'; m.textContent='The page could not start: '+((e&&e.message)||e)+'. Close other admin tabs and refresh.'; n.appendChild(m); }
+  const l=document.getElementById('viewLogin'); if(l) l.classList.remove('hidden');
+});
+</script>
+</body>
+</html>
