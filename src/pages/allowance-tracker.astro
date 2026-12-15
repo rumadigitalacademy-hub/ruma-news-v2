@@ -1,0 +1,134 @@
+---
+export const prerender = false;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SUPABASE_URL, SUPABASE_KEY } from '../config/supabase';
+import { fetchPublicAllowances } from '../lib/db-allowances';
+import { VERIFICATION_STATUSES, VERIFICATION_NOTES } from '../config/verification';
+
+const all = await fetchPublicAllowances(SUPABASE_URL, SUPABASE_KEY);
+
+// Filters come from the web address, for example /allowance-tracker?level=Federal&q=transport
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().slice(0, 100);
+const level = params.get('level') ?? '';
+const status = params.get('status') ?? '';
+
+const LEVELS = ['Federal', 'State', 'Local', 'Other'];
+const needle = q.toLowerCase();
+const records = all.filter((r) => {
+  if (level && r.level !== level) return false;
+  if (status && r.status !== status) return false;
+  if (needle) {
+    const hay = [r.name, r.abbreviation, r.sector, r.eligibility, r.sourceOrganisation].join(' ').toLowerCase();
+    if (!hay.includes(needle)) return false;
+  }
+  return true;
+});
+
+const fmtDate = (d?: string) =>
+  d ? new Date(d).toLocaleDateString('en-NG', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+const money = (r: { approvedAmount?: number; currency: string }) =>
+  r.approvedAmount != null
+    ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: r.currency, maximumFractionDigits: 2 }).format(r.approvedAmount)
+    : '';
+const safeLink = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : '');
+---
+<BaseLayout
+  title="Allowance Tracker"
+  description="Verified government allowances for Nigerian public servants, with official sources, verification labels and dates."
+  noindex={all.length === 0}
+>
+  <div class="bg-coffee-900 text-white border-b-4 border-gold">
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <nav aria-label="Breadcrumb" class="text-xs text-coffee-100/80">
+        <a href="/" class="hover:text-gold">Home</a> / <a href="/civil-servants-welfare" class="hover:text-gold">Civil Servants</a> / <span>Allowance Tracker</span>
+      </nav>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">Allowance Tracker</h1>
+      <p class="mt-2 max-w-3xl text-coffee-100">Government allowances for public servants. Every record shows its official source, its verification label and the date we last checked it.</p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 py-8">
+    <p class="rounded-md border border-gold bg-coffee-50 p-4 text-sm text-coffee-900">
+      <strong>Approval is not payment.</strong> An allowance approved by the Federal Government does not automatically apply to state or local government workers. Always confirm with your employer or payroll unit.
+    </p>
+
+    <form method="get" action="/allowance-tracker" class="mt-6 grid gap-3 sm:grid-cols-4">
+      <div class="sm:col-span-2">
+        <label for="q" class="block text-sm font-semibold">Search</label>
+        <input id="q" name="q" type="search" value={q} maxlength="100" placeholder="Name, abbreviation or who it applies to" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base" />
+      </div>
+      <div>
+        <label for="level" class="block text-sm font-semibold">Government level</label>
+        <select id="level" name="level" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base">
+          <option value="">All levels</option>
+          {LEVELS.map((l) => <option value={l} selected={l === level}>{l}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="status" class="block text-sm font-semibold">Status</label>
+        <select id="status" name="status" class="mt-1 w-full rounded-md border border-gray-400 px-3 py-3 text-base">
+          <option value="">All statuses</option>
+          {VERIFICATION_STATUSES.map((s) => <option value={s} selected={s === status}>{s}</option>)}
+        </select>
+      </div>
+      <div class="flex gap-3 sm:col-span-4">
+        <button type="submit" class="rounded-md bg-orange-brand px-6 py-3 font-semibold text-white hover:bg-orange-dark">Search</button>
+        {(q || level || status) && <a href="/allowance-tracker" class="rounded-md border border-coffee-700/30 px-6 py-3 font-semibold text-coffee-900">Clear</a>}
+      </div>
+    </form>
+
+    {records.length > 0 ? (
+      <>
+        <p class="mt-6 text-sm text-gray-600">{records.length} {records.length === 1 ? 'record' : 'records'}</p>
+        <div class="mt-3 grid gap-4 md:grid-cols-2">
+          {records.map((r) => (
+            <article class="rounded-lg border border-coffee-100 bg-white p-5 shadow-sm">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                <span class="rounded-full bg-coffee-100 px-3 py-1 text-coffee-800">{r.level}</span>
+                {r.sector && <span class="rounded-full bg-coffee-50 px-3 py-1 text-coffee-800">{r.sector}</span>}
+              </div>
+              <h2 class="mt-3 text-xl font-bold text-coffee-900">
+                {r.name}{r.abbreviation && <span class="text-gray-600"> ({r.abbreviation})</span>}
+              </h2>
+              <p class="mt-2 inline-block rounded-md bg-gold px-3 py-1 text-sm font-bold text-black">{r.status}</p>
+              <p class="mt-1 text-xs text-gray-600">{VERIFICATION_NOTES[r.status as keyof typeof VERIFICATION_NOTES] ?? ''}</p>
+
+              <dl class="mt-4 space-y-2 text-sm">
+                <div><dt class="font-semibold text-coffee-900">Who it applies to</dt><dd class="text-gray-800">{r.eligibility}</dd></div>
+                {r.gradeLevelInfo && <div><dt class="font-semibold text-coffee-900">Grade levels</dt><dd class="text-gray-800">{r.gradeLevelInfo}</dd></div>}
+                {(r.amountText || r.approvedAmount != null) && (
+                  <div><dt class="font-semibold text-coffee-900">Amount</dt><dd class="text-gray-800">{r.amountText ?? money(r)}{r.amountText && r.approvedAmount != null ? ` (${money(r)})` : ''}</dd></div>
+                )}
+                {r.announcementDate && <div><dt class="font-semibold text-coffee-900">Announced</dt><dd class="text-gray-800">{fmtDate(r.announcementDate)}</dd></div>}
+                {r.effectiveDate && <div><dt class="font-semibold text-coffee-900">Effective from</dt><dd class="text-gray-800">{fmtDate(r.effectiveDate)}</dd></div>}
+                {r.paymentPeriod && <div><dt class="font-semibold text-coffee-900">Payment period</dt><dd class="text-gray-800">{r.paymentPeriod}</dd></div>}
+                {r.notes && <div><dt class="font-semibold text-coffee-900">Notes</dt><dd class="text-gray-800">{r.notes}</dd></div>}
+              </dl>
+
+              <p class="mt-4 border-t border-coffee-100 pt-3 text-xs text-gray-700">
+                Source:{' '}
+                {safeLink(r.sourceUrl)
+                  ? <a class="font-semibold text-orange-dark underline" href={safeLink(r.sourceUrl)} target="_blank" rel="noopener noreferrer">{r.sourceTitle ?? r.sourceOrganisation ?? 'Official source'}</a>
+                  : <span>{r.sourceOrganisation}</span>}
+                {r.sourceOrganisation && r.sourceTitle && <> &middot; {r.sourceOrganisation}</>}
+                <br />Last verified: {fmtDate(r.verificationDate)}
+              </p>
+            </article>
+          ))}
+        </div>
+      </>
+    ) : (
+      <div class="mt-8 rounded-md border border-coffee-100 bg-coffee-50 p-6 text-gray-700">
+        {all.length === 0 ? (
+          <>
+            <p class="font-semibold text-coffee-900">No verified allowance records have been published yet.</p>
+            <p class="mt-1 text-sm">We only list an allowance once we have found its official circular or agreement. Until then, read our <a class="text-orange-dark underline" href="/civil-servants-welfare">civil servants&rsquo; welfare guide</a>.</p>
+          </>
+        ) : (
+          <p class="font-semibold text-coffee-900">No records match your search. <a class="text-orange-dark underline" href="/allowance-tracker">Clear the filters</a>.</p>
+        )}
+      </div>
+    )}
+  </div>
+</BaseLayout>
