@@ -6,7 +6,7 @@ import { CATEGORIES } from '../config/categories';
 // Includes only public pages and published articles. Drafts and sample articles are left out.
 const STATIC_PAGES = [
   '/', '/news', '/about', '/contact', '/editorial-policy', '/privacy-policy',
-  '/terms', '/disclaimer', '/advertise', '/civil-servants-welfare',
+  '/terms', '/disclaimer', '/advertise', '/civil-servants-welfare', '/allowance-tracker',
 ];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
