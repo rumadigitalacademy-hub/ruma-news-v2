@@ -10,6 +10,7 @@ export const MAIN_NAV = [
   { label: 'Scholarships', href: '/category/scholarships' },
   { label: 'Jobs', href: '/category/jobs-and-recruitment' },
   { label: 'Civil Servants', href: '/civil-servants-welfare' },
+  { label: 'Allowance Tracker', href: '/allowance-tracker' },
   { label: 'Tech & Skills', href: '/category/technology-and-digital-skills' },
 ] as const;
 
